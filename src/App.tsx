@@ -43,7 +43,7 @@ const ROUTE_SEO: Record<string, SeoProps> = {
   '/contact': { title: 'Contact us' }, '/faq': { title: 'FAQs' }, '/reviews': { title: 'Customer reviews' },
   '/custom-tshirts': { title: 'Custom T-shirts', description: 'Custom printed and embroidered T-shirts for teams, schools and brands. Upload your design and get a quotation on WhatsApp.' },
   '/services': { title: 'Services', description: 'Custom printing and embroidery, bulk orders, ready-stock gym wear and delivery across India from Tiruppur.' },
-  '/shipping-policy': { title: 'Shipping policy' }, '/returns-policy': { title: 'Returns & refunds' }, '/privacy-policy': { title: 'Privacy policy' }, '/terms': { title: 'Terms & conditions' },
+  '/shipping-policy': { title: 'Shipping policy' }, '/returns-policy': { title: 'Returns & refunds' }, '/privacy-policy': { title: 'Privacy policy' }, '/terms': { title: 'Terms & conditions' }, '/cookies': { title: 'Cookies policy' },
   '/cart': { title: 'Your cart', noindex: true }, '/account': { title: 'My account', noindex: true }, '/orders': { title: 'Orders & tracking', noindex: true },
   '/login': { title: 'Sign in', noindex: true }, '/register': { title: 'Create account', noindex: true }, '/forgot-password': { title: 'Reset password', noindex: true }, '/reset-password': { title: 'Reset password', noindex: true }, '/staff-login': { title: 'Staff login', noindex: true },
 };
