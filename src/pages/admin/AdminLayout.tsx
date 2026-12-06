@@ -16,11 +16,12 @@ import AdminVideos from './AdminVideos';
 import AdminCategories from './AdminCategories';
 import AdminCoupons from './AdminCoupons';
 import AdminStaff from './AdminStaff';
+import AdminCustomers from './AdminCustomers';
 import AdminSubscribers from './AdminSubscribers';
 import AdminManualOrder from './AdminManualOrder';
 import AdminStatus from './AdminStatus';
 
-const LINKS = [['/admin', 'Overview', true], ['/admin/products', 'Products', false], ['/admin/categories', 'Categories', false], ['/admin/coupons', 'Offers & coupons', false], ['/admin/content', 'Site content', false], ['/admin/banners', 'Banners', false], ['/admin/videos', 'Videos', false], ['/admin/orders', 'Orders', false], ['/admin/new-order', 'New manual order', false], ['/admin/enquiries', 'Enquiries', false], ['/admin/reviews', 'Reviews', false], ['/admin/subscribers', 'Newsletter', false], ['/admin/staff', 'Staff', false], ['/admin/settings', 'Settings', false], ['/admin/status', 'System status', false]] as const;
+const LINKS = [['/admin', 'Overview', true], ['/admin/products', 'Products', false], ['/admin/categories', 'Categories', false], ['/admin/coupons', 'Offers & coupons', false], ['/admin/content', 'Site content', false], ['/admin/banners', 'Banners', false], ['/admin/videos', 'Videos', false], ['/admin/orders', 'Orders', false], ['/admin/new-order', 'New manual order', false], ['/admin/enquiries', 'Enquiries', false], ['/admin/reviews', 'Reviews', false], ['/admin/subscribers', 'Newsletter', false], ['/admin/customers', 'Customers', false], ['/admin/staff', 'Staff', false], ['/admin/settings', 'Settings', false], ['/admin/status', 'System status', false]] as const;
 
 export default function AdminLayout() {
   const [open, setOpen] = useState(false);
@@ -55,6 +56,7 @@ export default function AdminLayout() {
           <Route path="videos" element={<AdminVideos />} />
           <Route path="new-order" element={<AdminManualOrder />} />
           <Route path="subscribers" element={<AdminSubscribers />} />
+          <Route path="customers" element={<AdminCustomers />} />
           <Route path="staff" element={<AdminStaff />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="status" element={<AdminStatus />} />

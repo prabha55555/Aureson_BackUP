@@ -35,6 +35,7 @@ export const ENV_VARS: EnvVar[] = [
   { name: 'VITE_WHATSAPP_NUMBER', group: 'Optional', need: 'optional', where: 'browser', hint: 'Defaults to 918870972097' },
   { name: 'VITE_INDIAMART_URL', group: 'Optional', need: 'optional', where: 'browser', hint: 'IndiaMART link' },
   { name: 'VITE_THEME', group: 'Optional', need: 'optional', where: 'browser', hint: 'pastel (default), bento or sport' },
+  { name: 'VITE_GOOGLE_LOGIN', group: 'Optional', need: 'optional', where: 'browser', hint: 'Set to true to show "Continue with Google". Only after Google is enabled in Supabase (Authentication > Providers)' },
 ];
 
 export type Level = 'ok' | 'warn' | 'error';

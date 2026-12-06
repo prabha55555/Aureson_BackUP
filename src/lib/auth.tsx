@@ -7,6 +7,7 @@ interface AuthCtx {
   session: Session | null; user: User | null; profile: Profile | null; loading: boolean; isAdmin: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string, fullName: string, phone: string) => Promise<string | null>;
+  signInWithGoogle: () => Promise<string | null>;
   signOut: () => Promise<void>;
   sendReset: (email: string) => Promise<string | null>;
   updatePassword: (password: string) => Promise<string | null>;
@@ -55,6 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signIn: async (email, password) => friendlyAuthError((await supabase.auth.signInWithPassword({ email, password })).error?.message),
     signUp: async (email, password, fullName, phone) =>
       friendlyAuthError((await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName, phone }, emailRedirectTo: window.location.origin + '/login' } })).error?.message),
+    // Leaves the site for Google and comes back to /login, where the signed-in customer is sent on to where they were going.
+    signInWithGoogle: async () => {
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/login', queryParams: { prompt: 'select_account' } } });
+      return error ? 'Google sign-in is not available right now. Please use your email and password.' : null;
+    },
     signOut: async () => { await supabase.auth.signOut(); },
     sendReset: async (email) =>
       friendlyAuthError((await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password' })).error?.message),
