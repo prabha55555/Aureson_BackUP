@@ -39,7 +39,13 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, 'change', (y) => { const prev = scrollY.getPrevious() ?? 0; setHidden(y > 240 && y > prev && !open && !menu); });
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    if (y <= 240) { setHidden(false); return; }                       // near the top (this also covers Safari's bounce above the top)
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (y > max || Math.abs(y - prev) < 4) return;                    // Safari's bounce below the bottom, and tiny inertial steps, must not flicker the header
+    setHidden(y > prev && !open && !menu);
+  });
   const { count, bump } = useCart();
   const wish = useWishlist();
   const { user, isAdmin, signOut } = useAuth();
@@ -110,7 +116,7 @@ export default function Header() {
         {open && (
           <>
             <motion.div className="fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
-            <motion.aside className="glass fixed right-0 top-0 z-50 flex h-dvh w-[86%] max-w-sm flex-col p-6" role="dialog" aria-modal="true" aria-label="Menu"
+            <motion.aside className="glass fixed right-0 top-0 z-50 flex h-app w-[86%] max-w-sm flex-col p-6" role="dialog" aria-modal="true" aria-label="Menu"
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 300 }}>
               <div className="mb-6 flex items-center justify-between"><Brand /><button className="btn btn-ghost btn-sm !px-3" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button></div>
               <motion.nav className="flex flex-1 flex-col gap-1 overflow-y-auto" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } } }}>

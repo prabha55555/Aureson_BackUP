@@ -25,7 +25,7 @@ export default function ProcessScroll() {
   return (
     <>
       <section ref={ref} className="relative hidden md:block" style={{ height: `${STEPS.length * 75}vh` }} aria-label="How custom orders work">
-        <div className="sticky top-0 grid h-dvh items-center overflow-hidden">
+        <div className="sticky top-0 grid h-app items-center overflow-hidden">
           <div className="container-x grid items-center gap-14 lg:grid-cols-[1fr_1.05fr]">
             <div>
               <p className="eyebrow">How it works</p>

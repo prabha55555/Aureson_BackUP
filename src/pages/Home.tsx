@@ -15,7 +15,8 @@ import Hero from '../components/Hero';
 interface Step { t: string; d: string }
 interface Faq { q: string; a: string }
 
-/** Home layout (top to bottom): instructions, banner, "Wear the Comfort" videos, reviews, upper/lower body, FAQ. */
+/** Home layout (top to bottom): hero, how to order, banner, "Wear the Comfort" videos, Instagram, upper/lower body boxes,
+ *  reviews (directly below the boxes), FAQ, shop by garment, recently viewed. */
 export default function Home() {
   useSeo({});
   const steps = useContentList<Step>('home_steps');
@@ -39,9 +40,9 @@ export default function Home() {
 
       <BannerCarousel />
       <VideoCarousel />
-      <ReviewsMarquee />
+      <InstagramFeed />
       <BodyBoxes />
-      <ShopByGarment />
+      <ReviewsMarquee />
 
       {faqs.length > 0 && (
         <section className="section">
@@ -60,8 +61,9 @@ export default function Home() {
         </section>
       )}
 
+      <ShopByGarment />
+
       <RecentlyViewed className="section" contained />
-      <InstagramFeed />
     </>
   );
 }

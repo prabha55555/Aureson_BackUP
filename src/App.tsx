@@ -9,7 +9,6 @@ import { fetchSetting } from './lib/api';
 import Intro from './components/Intro';
 import Analytics from './lib/analytics';
 import { useSeo, type SeoProps } from './lib/seo';
-import Cursor from './components/Cursor';
 import { RouteCurtain, ScrollProgress } from './components/PageChrome';
 import { startSmooth, stopSmooth, toTop } from './lib/smooth';
 import { useState } from 'react';
@@ -77,9 +76,8 @@ export default function App() {
   const isAdmin = location.pathname.startsWith('/admin');
   useEffect(() => { if (isAdmin) stopSmooth(); else startSmooth(); return () => stopSmooth(); }, [isAdmin]);
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-app flex-col">
       {!isAdmin && <Intro />}
-      {!isAdmin && <Cursor />}
       <Analytics />
       <ScrollProgress />
       {!isAdmin && <RouteCurtain routeKey={location.pathname} />}

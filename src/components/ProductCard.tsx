@@ -29,6 +29,9 @@ function useNearView<T extends Element>(sticky = true) {
   return [ref, seen] as const;
 }
 
+const FLIP_IN_MS = 380;    // a mouse must rest on the card this long before it turns (a pointer passing over does nothing)
+const FLIP_OUT_MS = 260;   // and must be away this long before it turns back (a small slip off the edge does nothing)
+
 export default function ProductCard({ p }: { p: Product }) {
   const s = stockLabel(p);
   const colors = [...new Set((p.product_variants ?? []).map((v) => v.color))];
@@ -40,6 +43,14 @@ export default function ProductCard({ p }: { p: Product }) {
   // 3D for every product: its own .glb when it has one, otherwise a garment built in code (tee or shorts) with the product's photo on the front
   const garment = p.categories?.body_part === 'lower' ? 'shorts' : 'tee';
   const [flipped, setFlipped] = useState(false);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  // Mouse only: touch and pen use the Details button, the keyboard uses it too.
+  const hoverFlip = (to: boolean) => (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setFlipped(to), to ? FLIP_IN_MS : FLIP_OUT_MS);
+  };
   const [modelOk, setModelOk] = useState(true);
   const [modelReady, setModelReady] = useState(false);
   const [mediaRef, nearView] = useNearView<HTMLDivElement>(!!p.model_url);
@@ -56,7 +67,7 @@ export default function ProductCard({ p }: { p: Product }) {
   );
   return (
     <div className="scroll-rise">
-      <div className="flip-scene">
+      <div className={`flip-scene${flipped ? ' is-flipped' : ''}`} onPointerEnter={hoverFlip(true)} onPointerLeave={hoverFlip(false)}>
         <div className={`flip-inner ${flipped ? 'is-flipped' : ''}`}>
           {/* front: photo (replaced by the turning 3D garment once it is ready) and the basics */}
           <div className="flip-front">
@@ -90,7 +101,7 @@ export default function ProductCard({ p }: { p: Product }) {
               </div>
             </Link>
           </div>
-          {/* back: the details, shown on hover (mouse) or with the Details button (touch) */}
+          {/* back: the details, shown when a mouse rests on the card, or with the Details button (touch and keyboard) */}
           <Link to={`/product/${p.slug}`} tabIndex={flipped ? 0 : -1} aria-hidden={!flipped} className="flip-back gloss-card group block p-5 sm:p-6">
             {p.categories?.name && <p className="text-xs font-medium text-brand-600">{p.categories.name}</p>}
             <h3 className="mt-1 font-display text-lg font-semibold leading-snug">{p.name}</h3>

@@ -4,13 +4,20 @@ import { Reveal, Stagger, Item } from './motion';
 import { useContent, useContentList, useSite } from '../lib/content';
 
 interface Post { image?: string; video?: string; link?: string }
+
+/** The home page shows this section twice (top and bottom), so the automatic feed is fetched once and shared. */
+let feedRequest: Promise<Post[]> | null = null;
+function loadFeed(): Promise<Post[]> {
+  if (!feedRequest) feedRequest = fetch('/api/instagram-feed').then((r) => (r.ok ? r.json() : { items: [] })).then((j: { items?: Post[] }) => j.items ?? []).catch(() => []);
+  return feedRequest;
+}
 /** Instagram grid. Every tile (image or video) opens the post, or the Instagram profile when no post link is set.
  *  Uses the automatic feed when INSTAGRAM_ACCESS_TOKEN is set, otherwise the posts added in Admin → Site content. */
 export default function InstagramFeed() {
   const manual = useContentList<Post>('instagram_posts').filter((p) => p.image || p.video);
   const title = useContent('instagram_title'); const site = useSite();
   const [auto, setAuto] = useState<Post[]>([]);
-  useEffect(() => { fetch('/api/instagram-feed').then((r) => (r.ok ? r.json() : { items: [] })).then((j: { items?: Post[] }) => setAuto(j.items ?? [])).catch(() => undefined); }, []);
+  useEffect(() => { let on = true; loadFeed().then((items) => { if (on) setAuto(items); }); return () => { on = false; }; }, []);
   const posts = (auto.length ? auto : manual).slice(0, 8);
   if (!posts.length) return null;
   const profile = `https://instagram.com/${site.instagram}`;

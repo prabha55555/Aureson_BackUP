@@ -36,7 +36,6 @@ export default function Footer() {
             <li><Link className="hover:text-brand-600" to="/privacy-policy">Privacy policy</Link></li>
             <li><Link className="hover:text-brand-600" to="/terms">Terms & conditions</Link></li>
             <li><Link className="hover:text-brand-600" to="/cookies">Cookies policy</Link></li>
-            <li><Link className="hover:text-brand-600" to="/staff-login">Staff login</Link></li>
           </ul>
         </div>
         <div>

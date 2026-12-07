@@ -73,13 +73,19 @@
 
 /* Moonlight silver surfaces · charcoal text/dark panels · signal red used sparingly */
 :root { --red: #e5232d; --ink: #161a20; --silver: #cfd2d6; --ease: cubic-bezier(.22,1,.36,1); --snap: cubic-bezier(.76,0,.24,1); }
-html { -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Full height with a fallback: iPhones before iOS 15.4 do not know dvh, so they use vh instead of collapsing to no height */
+.min-h-app { min-height: 100vh; min-height: 100dvh; }
+.h-app { height: 100vh; height: 100dvh; }
 html:not(.lenis) { scroll-behavior: smooth; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 body {
   @apply bg-pearl font-sans text-ink antialiased;
+  /* Safari 15 and older ignore "clip" and would let the page scroll sideways (the header pill then looks cut off or shifted).
+     "hidden" is the fallback for them; browsers that know "clip" use it, which keeps the sticky header working. */
+  overflow-x: hidden;
   overflow-x: clip;
   background-image:
     radial-gradient(1200px 620px at 85% -10%, rgba(226,228,231,.85), transparent 60%),
@@ -169,6 +175,9 @@ body {
 .skeleton { position: relative; overflow: hidden; background: #bfc3c8; border-radius: 1rem; }
 .skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(230,232,234,.7), transparent); animation: skel 1.4s infinite; }
 .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* iPhone and iPad Safari repaint "fixed" backgrounds badly (the page background judders or stretches), at any screen width */
+@supports (-webkit-touch-callout: none) { body { background-attachment: scroll; } }
 
 /* performance on phones: lighter blur, no fixed background repaint */
 @media (max-width: 768px) {
@@ -308,11 +317,13 @@ h1.font-display, h2.font-display, .h-display { letter-spacing: -0.028em; }
 /* ---- Fresh pastel: dark chips become soft tints so they stay readable ---- */
 .chip.bg-ink, .chip.bg-ink\/85 { background: #dcd3f8; color: #1d2126; }
 
-/* ---- 3D card flip (shop product cards): hover on mouse, or the Details toggle on touch ---- */
-.flip-scene { perspective: 1400px; }
-.flip-inner { position: relative; transform-style: preserve-3d; transition: transform .75s var(--ease); }
+/* ---- 3D card flip (shop product cards) ----
+   A mouse flips the card only after it rests on it for a moment (see ProductCard), not on a passing touch, and the card
+   turns back a little after the pointer has really left. Touch screens and keyboards use the Details button. */
+.flip-scene { perspective: 1400px; position: relative; }
+.flip-scene.is-flipped { z-index: 5; }                       /* the turned card sits above its neighbours instead of being clipped by them */
+.flip-inner { position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform .65s var(--ease); will-change: transform; }
 .flip-inner.is-flipped { transform: rotateY(180deg); }
-@media (hover: hover) and (pointer: fine) { .flip-scene:hover .flip-inner { transform: rotateY(180deg); } }
 .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
 

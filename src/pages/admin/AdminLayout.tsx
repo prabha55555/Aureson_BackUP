@@ -34,12 +34,12 @@ export default function AdminLayout() {
     </nav>
   );
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="min-h-app lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="glass bento-dark hidden p-5 lg:block"><div className="sticky top-5"><Brand /><div className="mt-8">{nav}</div>
         <div className="mt-8 border-t border-ink/10 pt-4 text-xs text-ink-500"><p className="truncate">{profile?.email}</p><Link to="/" className="mt-2 block font-semibold text-brand-600">← View store</Link><button onClick={() => signOut()} className="mt-2 font-semibold">Sign out</button></div></div></aside>
       <div className="lg:hidden"><div className="glass sticky top-0 z-30 flex items-center justify-between px-4 py-3"><Brand /><button className="btn btn-ghost btn-sm !px-3" onClick={() => setOpen(true)} aria-label="Open admin menu"><Menu size={18} /></button></div></div>
       <AnimatePresence>{open && <><motion.div className="fixed inset-0 z-40 bg-ink/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
-        <motion.aside className="glass fixed left-0 top-0 z-50 h-dvh w-72 p-5" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}>
+        <motion.aside className="glass fixed left-0 top-0 z-50 h-app w-72 p-5" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}>
           <div className="mb-6 flex justify-between"><Brand /><button onClick={() => setOpen(false)} aria-label="Close"><X /></button></div>{nav}
           <div className="mt-6 grid gap-2"><Link to="/" className="btn btn-ghost btn-sm">View store</Link><button className="btn btn-dark btn-sm" onClick={() => signOut()}>Sign out</button></div></motion.aside></>}</AnimatePresence>
       <main className="min-w-0 p-4 sm:p-8">
