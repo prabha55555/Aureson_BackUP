@@ -1,69 +1,73 @@
-import { useCallback, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { PlaceholderTee } from '../lib/placeholder';
-import { FEATURES } from '../lib/config';
 import { useContent } from '../lib/content';
-import { useProducts } from '../lib/useProducts';
-import { SplitWords } from './motion';
-import { ModelViewer } from './ProductViewer';
 
-/** Depth strength for each layer: the pointer moves the layers by different amounts, which reads as 3D depth. */
-const layer = (d: number) => ({ '--d': d } as CSSProperties);
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** First screen: the featured product, large, on soft colour layers that drift with the pointer. Title in the page's h1. */
+/** One diagonal band for the stripes: x = c - SLOPE * y, between the heights y1 and y2 (a flat cut where it stops). */
+const SLOPE = 0.72;
+const H = 858;
+const band = (c1: number, c2: number, y1 = 0, y2 = H) =>
+  [[c1 - SLOPE * y1, y1], [c2 - SLOPE * y1, y1], [c2 - SLOPE * y2, y2], [c1 - SLOPE * y2, y2]].map((p) => p.join(',')).join(' ');
+
+/** The decorative stripes on the right, drawn as vector shapes so they stay sharp at any size. */
+function Stripes() {
+  return (
+    <svg aria-hidden className="hero5-stripes" viewBox={`0 0 420 ${H}`} preserveAspectRatio="xMaxYMin slice">
+      <defs>
+        <linearGradient id="h5-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f4f6" /><stop offset="1" stopColor="#c4c4c8" /></linearGradient>
+        <linearGradient id="h5-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8e8e92" /><stop offset="1" stopColor="#d2d2d4" /></linearGradient>
+        <linearGradient id="h5-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff2a33" /><stop offset="1" stopColor="#a8111a" /></linearGradient>
+        <linearGradient id="h5-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2b2b2f" /><stop offset="1" stopColor="#8b8b8f" /></linearGradient>
+      </defs>
+      <polygon points={band(430, 505)} fill="#fff" opacity=".55" />
+      <polygon points={band(505, 548)} fill="url(#h5-silver)" />
+      <polygon points={band(548, 582)} fill="url(#h5-grey)" />
+      <polygon points={band(582, 637, 0, 430)} fill="url(#h5-red)" />
+      <polygon points={band(637, 765)} fill="url(#h5-dark)" />
+      <polygon points={band(765, 782)} fill="#fff" opacity=".6" />
+      <polygon points={band(782, 818, 0, 660)} fill="url(#h5-red)" opacity=".92" />
+    </svg>
+  );
+}
+
+/**
+ * First screen, "Sport". The look is drawn by the page (a light concrete wall, the big brand "A", silver, red and dark
+ * stripes, a floor, red slashes in the corner), so it is always crisp. Only the models are a picture: Admin → Content →
+ * Home → "Hero picture" (best as a transparent PNG/WebP), and /hero-models.webp until one is uploaded.
+ * The words (headline, sentence) are the site's own content.
+ */
 export default function Hero() {
-  const title = useContent('hero_title'); const sub = useContent('hero_sub'); const own = useContent('hero_image');
-  const products = useProducts();
-  const featured = products?.find((p) => p.is_featured && p.image_urls[0]) ?? products?.find((p) => p.image_urls[0]);
-  const img = own || featured?.image_urls[0] || '';
-  const model = featured?.model_url || '';
-  // 3D for the featured product: its .glb when it has one, otherwise a garment built in code with its own photo on the front.
-  // The owner's own hero image (hero_image) stays a plain photo. Waits for the products to load (null) so nothing flashes.
-  const threeD = !!model || (FEATURES.proceduralGarment3D && products !== null && !own);
-  const [modelOk, setModelOk] = useState(true);
-  const [modelReady, setModelReady] = useState(false);
-  const onFail = useCallback(() => setModelOk(false), []);
-  const onReady = useCallback(() => setModelReady(true), []);
-  const stage = useRef<HTMLDivElement>(null);
-
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    const el = stage.current; if (!el || e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    el.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-  };
-  const onLeave = () => { const el = stage.current; if (!el) return; el.style.setProperty('--px', '0'); el.style.setProperty('--py', '0'); };
-  const showModel = threeD && modelOk;
+  const title = useContent('hero_title'); const sub = useContent('hero_sub'); const upload = useContent('hero_image');
+  const models = upload || '/hero-models.webp';
+  // the first word that ends a sentence ("Tiruppur.") is the red one; with no full stop, the last word is
+  const words = title.split(' ');
+  let hot = words.findIndex((w) => /[.!?]$/.test(w));
+  if (hot < 0) hot = words.length - 1;
 
   return (
-    <section className="container-x grid items-center gap-8 pb-10 pt-6 lg:min-h-[78vh] lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pb-16" aria-labelledby="hero-title">
-      <div>
-        <h1 id="hero-title" className="font-display font-bold leading-[.98] tracking-[-0.035em] text-ink" style={{ fontSize: 'clamp(2.4rem, 6.4vw, 5.6rem)', textWrap: 'balance' }}>
-          <SplitWords text={title} />
-        </h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="mt-6 max-w-xl text-lg leading-relaxed text-ink">{sub}</motion.p>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.24, ease: [0.22, 1, 0.36, 1] }} className="mt-8 flex flex-wrap gap-3">
-          <Link to="/shop" className="btn btn-primary !px-7 !py-3.5 text-base">Shop the collection <ArrowRight size={18} /></Link>
-          <Link to="/custom-tshirts" className="btn btn-ghost !px-7 !py-3.5 text-base">Design a custom tee</Link>
-        </motion.div>
+    <section className="hero5" aria-label="Welcome">
+      <div aria-hidden className="hero5-bg"><span className="hero5-A" /><span className="hero5-floor" /></div>
+      <Stripes />
+      <span aria-hidden className="hero5-slash hero5-slash-a" />
+      <span aria-hidden className="hero5-slash hero5-slash-b" />
+      <div className={`hero5-people${upload ? ' is-upload' : ''}`}>
+        <span aria-hidden className="hero5-shadow" />
+        <motion.img initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.15, ease: EASE }} src={models} alt="" fetchPriority="high" className="hero5-models" />
       </div>
-
-      <div ref={stage} onPointerMove={onMove} onPointerLeave={onLeave} className="relative mx-auto w-full max-w-md lg:max-w-none" style={{ perspective: 1200 }}>
-        {/* depth layers: each moves a different distance with the pointer */}
-        <div aria-hidden className="hero-layer absolute -left-2 top-[8%] h-24 w-24 rounded-full bg-butter-200 sm:h-32 sm:w-32" style={layer(-26)} />
-        <div aria-hidden className="hero-layer absolute -right-4 bottom-[12%] h-20 w-36 rounded-full bg-peach-200 sm:h-28 sm:w-48" style={layer(18)} />
-        <div aria-hidden className="hero-layer absolute right-[10%] top-[-4%] h-14 w-14 rounded-full bg-lilac-200" style={layer(30)} />
-        <div className="hero-layer relative" style={layer(-8)}>
-          <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="hero-stage relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-mint-100">
-            <div className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${showModel && modelReady ? 'opacity-0' : ''}`}>
-              {img ? <img src={img} alt="" fetchPriority="high" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center p-6 sm:p-10"><PlaceholderTee color="Red" label="Aureson" /></div>}
-            </div>
-            {showModel && <ModelViewer compact url={model || undefined} photo={model ? undefined : featured?.image_urls[0] || undefined} garment={featured?.categories?.body_part === 'lower' ? 'shorts' : 'tee'} procedural={featured?.product_variants?.[0]?.color || 'Red'} alt={featured?.name ?? 'Featured product'} onFail={onFail} onReady={onReady} />}
-            {/* one soft light sweep across the photo as it arrives (CSS, once) */}
-            <span aria-hidden className="hero-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2" />
+      <div className="container-x hero5-copy">
+        <div className="max-w-xl lg:max-w-[34rem]">
+          <span aria-hidden className="hero5-mark"><i /><i /></span>
+          <h1 id="hero-title" className="hero5-title mt-5 max-w-[7.4em]">
+            {words.map((w, i) => (
+              <motion.span key={i} initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.05 + i * 0.07, ease: EASE }} className={`inline-block pr-[.28em] ${i === hot ? 'text-brand-500' : ''}`}>{w}</motion.span>
+            ))}
+          </h1>
+          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3, ease: EASE }} className="hero5-sub mt-7 max-w-lg">{sub}</motion.p>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4, ease: EASE }} className="mt-8 flex flex-wrap gap-3">
+            <Link to="/shop" className="btn btn-primary !px-7 !py-3.5 text-base">Shop the collection <ArrowRight size={18} /></Link>
+            <Link to="/custom-tshirts" className="btn !border-[1.5px] !border-ink/70 !bg-transparent !px-7 !py-3.5 text-base !text-ink hover:!bg-ink hover:!text-white">Design a custom tee</Link>
           </motion.div>
         </div>
       </div>

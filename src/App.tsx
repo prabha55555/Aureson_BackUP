@@ -65,8 +65,8 @@ function Announcement() {
   }, []);
   if (!text) return null;
   return (
-    <div className="announce relative overflow-hidden bg-ink py-2 text-center text-xs font-medium tracking-wide text-white/90">
-      <span className="sheen-loop relative block px-4">{text}</span>
+    <div className="announce relative overflow-hidden bg-ink py-2.5 text-center text-[11px] font-semibold uppercase tracking-[.26em] text-white/90 sm:text-xs">
+      <span className="sheen-loop relative flex items-center justify-center gap-4 px-4"><i aria-hidden className="announce-dash" />{text}<i aria-hidden className="announce-dash" /></span>
     </div>
   );
 }

@@ -54,7 +54,7 @@
   --c-butter-100: 255 246 217;
   --c-butter-200: 255 236 179;
   --c-grey: 138 138 144;
-  --ff-display: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ff-display: "Exo 2", Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --rad-2xl: 1rem;
@@ -401,7 +401,7 @@ h1.font-display, h2.font-display, .h-display { letter-spacing: -0.028em; }
   --c-butter-100: 237 237 240;
   --c-butter-200: 226 226 231;
   --c-grey: 138 138 144;
-  --ff-display: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ff-display: "Exo 2", Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --rad-2xl: 20px;
@@ -660,3 +660,69 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 :root[data-theme="sport"] :is([class*="bg-lilac-"], [class*="bg-mint-"], [class*="bg-peach-"], [class*="bg-sky-"], [class*="bg-butter-"]).text-ink { color: #f5f5f5; }
 :root[data-theme="sport"] :is([class*="bg-cement-"], .bg-ink) { color: #f5f5f5; }
 :root[data-theme="sport"] :is([class*="bg-cement-"], .bg-ink).text-ink { color: #f5f5f5; }
+
+
+
+/* ==========================================================================
+   SPORT TYPE (all themes except the optional "sport" and "bento" looks, which bring their own fonts):
+   headings, buttons, menu, labels and prices use a heavy italic sports face (Exo 2). Reading text stays Geist.
+   ========================================================================== */
+:root:not([data-theme="sport"]):not([data-theme="bento"]) :is(h1, h2, h3, h4, .font-display, .h-display, .btn, .eyebrow, .nav-item, .chip) { font-family: var(--ff-display); font-style: italic; }
+:root:not([data-theme="sport"]):not([data-theme="bento"]) :is(h1, h2, h3, .h-display) { font-weight: 800; }
+:root:not([data-theme="sport"]):not([data-theme="bento"]) :is(.btn, .nav-item) { font-weight: 700; letter-spacing: .005em; }
+:root:not([data-theme="sport"]):not([data-theme="bento"]) .nav-item { font-size: .875rem; }
+
+/* announcement bar: black, wide-spaced capitals, a short red dash on each side */
+.announce-dash { display: block; width: 2.25rem; height: 2px; flex: none; background: #e5232d; }
+@media (max-width: 639px) { .announce-dash { width: 1rem; } }
+
+
+/* ==========================================================================
+   HOME HERO, "Sport": everything except the people is drawn here, in code (so it is sharp at any size).
+   It rises behind the floating header (negative margin), so the wall runs to the top of the page.
+   ========================================================================== */
+.hero5 { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; margin-top: -6.4rem; padding-top: 6.4rem; }
+.hero5-bg {
+  position: absolute; inset: 0; z-index: -3;
+  background:
+    radial-gradient(60% 55% at 30% 38%, rgba(255,255,255,.6), transparent 70%),
+    radial-gradient(90% 80% at 50% 50%, transparent 55%, rgba(120,120,128,.18) 100%),
+    linear-gradient(180deg, #cdcdd0 0%, #d9d9dc 16%, #e4e4e6 30%, #e8e8ea 45%, #e2e2e4 62%, #d9d9db 78%, #cfcfd1 100%);
+}
+/* the brand "A", large and faint, from the logo file (any logo you upload there changes it) */
+.hero5-A { position: absolute; left: 36%; top: 13%; height: 58%; aspect-ratio: 512 / 467; background: linear-gradient(160deg, rgba(110,110,118,.22), rgba(110,110,118,.10)); -webkit-mask: url(/logo-mark.png) center / contain no-repeat; mask: url(/logo-mark.png) center / contain no-repeat; }
+/* the floor: polished concrete with a soft light edge where it meets the wall */
+.hero5-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: linear-gradient(180deg, #b4b4b8 0%, #a3a2a6 40%, #929095 100%); box-shadow: 0 -1px 0 rgba(255,255,255,.55), 0 -10px 22px -8px rgba(255,255,255,.55); }
+.hero5-stripes { position: absolute; z-index: -2; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 420 / 858; max-width: 40%; pointer-events: none; }
+
+.hero5-people { position: relative; order: 2; display: block; width: 78%; margin: -1rem auto 0; }
+.hero5-people.is-upload { mix-blend-mode: multiply; }   /* an uploaded photo on a white backdrop melts into the wall; a transparent PNG is unaffected */
+.hero5-models { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
+.hero5-shadow { position: absolute; z-index: 0; left: 4%; right: 4%; bottom: -1.2%; height: 7%; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.4), transparent 70%); }
+.hero5-copy { order: 1; position: relative; z-index: 2; padding-top: 2.5rem; padding-bottom: 1rem; }
+
+.hero5-title { font-family: var(--ff-display); font-style: italic; font-weight: 900; font-size: clamp(2.6rem, 11vw, 4.2rem); line-height: .98; color: #0b0b0d; text-wrap: balance; }
+:root #hero-title.hero5-title { letter-spacing: -.012em; }
+.hero5-sub { font-style: italic; font-size: 1.05rem; line-height: 1.6; color: #262c34; border-left: 3px solid #e5232d; padding-left: 1rem; }
+.hero5-mark { display: inline-flex; align-items: center; gap: .4rem; }
+.hero5-mark i { display: block; height: .5rem; background: #e5232d; transform: skewX(-32deg); }
+.hero5-mark i:first-child { width: 2.4rem; }
+.hero5-mark i:last-child { width: 1.4rem; background: #7f0f17; }
+.hero5-mark::after { content: ''; display: block; width: 9rem; height: 1px; background: rgba(22,26,32,.45); margin-left: .4rem; }
+.hero5-slash { position: absolute; z-index: 1; top: 0; left: 0; pointer-events: none; }
+.hero5-slash-a { width: 9rem; height: 15rem; background: linear-gradient(135deg, #e5232d, #8c1119); clip-path: polygon(50% 0, 100% 0, 0 100%, 0 50%); }
+.hero5-slash-b { width: 11rem; height: 18rem; background: linear-gradient(135deg, #2a2d33, #0b0b0d); clip-path: polygon(105% 0, 112% 0, 0 112%, 0 104%); opacity: .75; }
+
+@media (max-width: 1023px) {
+  .hero5-A { left: 18%; top: 38%; height: 40%; }
+  .hero5-stripes { max-width: 55%; opacity: .85; }
+}
+@media (min-width: 1024px) {
+  .hero5 { display: block; min-height: clamp(36rem, 54vw, 54rem); }
+  .hero5-copy { position: relative; display: flex; min-height: inherit; align-items: center; padding-top: 4rem; padding-bottom: 4rem; }
+  .hero5-people { position: absolute; z-index: 1; right: 10.8%; bottom: 0; order: 0; width: auto; height: 81.4%; margin: 0; }
+  .hero5-models { width: auto; height: 100%; }
+  .hero5-title { font-size: clamp(3rem, 6.1vw, 5.9rem); }
+  .hero5-slash-a { width: 8vw; height: 13vw; }
+  .hero5-slash-b { width: 10vw; height: 16vw; }
+}

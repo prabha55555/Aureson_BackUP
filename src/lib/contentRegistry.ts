@@ -98,7 +98,7 @@ export const FIELDS: Field[] = [
   // Home
   { key: 'hero_title', group: 'Home', type: 'text', label: 'Hero headline (keep under 36 characters)', default: 'Made in Tiruppur. Printed your way.' },
   { key: 'hero_sub', group: 'Home', type: 'textarea', label: 'Hero sentence', default: 'Custom and bulk T-shirts, gym wear and hoodies, cut and stitched in the knitwear capital of India.' },
-  { key: 'hero_image', group: 'Home', type: 'image', label: 'Hero picture (a single product on a plain background works best)', default: '', hint: 'Leave empty to show your first featured product, or a drawn T-shirt.' },
+  { key: 'hero_image', group: 'Home', type: 'image', label: 'Hero picture (the models on the right of the home page)', default: '', hint: 'Best: a PNG or WebP with a transparent background (the people only, cut out), taller than wide, about 1000 × 1400. The grey wall, big A logo, red stripes and floor are drawn by the page itself. Leave empty for the built-in picture.' },
   { key: 'home_steps', group: 'Home', type: 'steps', label: 'Instructions strip (top of home page)', default: STEPS_DEFAULT },
   { key: 'comfort_title', group: 'Home', type: 'text', label: 'Video section headline', default: 'Wear the Comfort' },
   { key: 'comfort_sub', group: 'Home', type: 'text', label: 'Video section sub-line', default: 'Soft fabrics. Easy fits. Made for every move.' },
