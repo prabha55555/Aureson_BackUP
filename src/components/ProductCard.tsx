@@ -114,19 +114,23 @@ export default function ProductCard({ p }: { p: Product }) {
             </Link>
           </div>
           {/* back: the details, shown when a mouse rests on the card, or with the Details button (touch and keyboard) */}
-          <Link to={`/product/${p.slug}`} tabIndex={flipped ? 0 : -1} aria-hidden={!flipped} className="flip-back gloss-card group block p-5 sm:p-6">
+          <div aria-hidden={!flipped} className="flip-back gloss-card flex flex-col overflow-hidden p-4 sm:p-6">
             {p.categories?.name && <p className="text-xs font-medium text-brand-600">{p.categories.name}</p>}
-            <h3 className="mt-1 font-display text-lg font-semibold leading-snug">{p.name}</h3>
-            <dl className="mt-4 space-y-2.5 text-sm">
+            <h3 className="mt-1 line-clamp-2 font-display text-base font-semibold leading-snug sm:text-lg">{p.name}</h3>
+            <dl className="mt-3 space-y-2 text-[13px] sm:mt-4 sm:space-y-2.5 sm:text-sm">
               <div className="flex justify-between gap-3"><dt className="text-ink-500">Fabric</dt><dd className="text-right font-medium">{p.fabric || 'Ask us'}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-ink-500">GSM</dt><dd className="font-medium">{p.gsm || 'Ask us'}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-ink-500">Colours</dt><dd className="font-medium">{colors.length || 'Ask us'}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-ink-500">Availability</dt><dd className="text-right font-medium">{s.text}</dd></div>
               {(p.bulk_tiers?.length ?? 0) > 0 && <div className="flex justify-between gap-3"><dt className="text-ink-500">Bulk</dt><dd className="text-right font-medium text-emerald-700">{p.bulk_tiers[0].min_qty}+ pcs, {p.bulk_tiers[0].percent}% off</dd></div>}
             </dl>
-            <p className="mt-5 font-display text-xl font-bold">{inr(price)}</p>
-            <span className="btn btn-primary btn-sm mt-4">View product</span>
-          </Link>
+            <p className="mt-3 font-display text-lg font-bold sm:mt-5 sm:text-xl">{inr(price)}</p>
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+              <Link to={`/product/${p.slug}`} tabIndex={flipped ? 0 : -1} className="btn btn-primary btn-sm">View product</Link>
+              <button type="button" tabIndex={flipped ? 0 : -1} onClick={() => { window.clearTimeout(hoverTimer.current); if (Date.now() >= turnEnds.current) turnTo(false); }}
+                className="inline-flex items-center rounded-full bg-lilac-100 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-lilac-200">Back to photo</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

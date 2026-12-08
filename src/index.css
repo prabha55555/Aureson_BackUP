@@ -325,7 +325,14 @@ h1.font-display, h2.font-display, .h-display { letter-spacing: -0.028em; }
 .flip-inner { position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,.05,.25,1); will-change: transform; }
 .flip-inner.is-flipped { transform: rotateY(180deg); }
 .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-front *, .flip-back * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }   /* iPhone Safari paints children that have their own layer even when the parent face is turned away */
 .flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+/* Belt and braces for browsers that still paint the hidden face (that is what showed the mirrored text on iPhones): only the face
+   that is facing the visitor is visible, and the two swap at the half-way point of the turn, when the card is edge-on. */
+.flip-front { transition: visibility 0s linear .5s; }
+.flip-inner.is-flipped .flip-front { visibility: hidden; }
+.flip-back { visibility: hidden; transition: visibility 0s linear .5s; }
+.flip-inner.is-flipped .flip-back { visibility: visible; }
 /* the faces of a flip card must not also lift on hover: that replaced the back face's rotation (it vanished under the pointer and the card turned again) and moved the front out from under the cursor */
 .flip-scene .gloss-card:hover { transform: none; }
 .flip-scene .flip-back.gloss-card, .flip-scene .flip-back.gloss-card:hover { transform: rotateY(180deg); }
@@ -335,7 +342,7 @@ h1.font-display, h2.font-display, .h-display { letter-spacing: -0.028em; }
   @keyframes scroll-rise { from { opacity: 0; transform: translateY(40px) scale(.98); } to { opacity: 1; transform: none; } }
   .scroll-rise { animation: scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
 }
-@media (prefers-reduced-motion: reduce) { .scroll-rise { animation: none; } .flip-inner { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .scroll-rise { animation: none; } .flip-inner, .flip-front, .flip-back { transition: none; } }
 
 /* ---- Hero depth layers: --px / --py (-0.5..0.5) set by the pointer; --d is each layer's depth ---- */
 .hero-layer { transform: translate3d(calc(var(--px, 0) * var(--d, 0) * 1px), calc(var(--py, 0) * var(--d, 0) * 1px), 0); transition: transform .7s var(--ease); will-change: transform; }
