@@ -1,3 +1,4 @@
+import { imgUrl } from '../../shared/media';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
@@ -40,7 +41,7 @@ export default function SearchBox({ buttonClass = '' }: { buttonClass?: string }
                 {results.map((p, i) => (
                   <li key={p.id} role="option" aria-selected={i === hi}>
                     <button type="button" onClick={() => go(p.slug)} onMouseEnter={() => setHi(i)} className={`flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition ${i === hi ? 'bg-cement-100' : ''}`}>
-                      <span className="grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-pearl-100">{p.image_urls[0] ? <img src={p.image_urls[0]} alt="" className="h-full w-full object-cover" /> : <Search size={14} className="text-ink-400" />}</span>
+                      <span className="grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-pearl-100">{p.image_urls[0] ? <img src={imgUrl(p.image_urls[0], 120)} alt="" className="h-full w-full object-cover" /> : <Search size={14} className="text-ink-400" />}</span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{p.name}</span><span className="block text-xs text-ink-500">{p.categories?.name}</span></span>
                       <span className="text-sm font-semibold">{inr(displayPrice(p))}</span>
                     </button>

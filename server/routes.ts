@@ -6,12 +6,14 @@
 import type { Handler } from './types.js';
 import { handler as adminCreateOrder } from './admin-create-order.js';
 import { handler as createRazorpayOrder } from './create-razorpay-order.js';
+import { handler as cloudinarySign } from './cloudinary-sign.js';
 import { handler as cronCleanup } from './cron-cleanup.js';
 import { handler as health } from './health.js';
 import { handler as instagramFeed } from './instagram-feed.js';
 import { handler as newsletterLink } from './newsletter-link.js';
 import { handler as notifyOrderStatus } from './notify-order-status.js';
 import { handler as razorpayWebhook } from './razorpay-webhook.js';
+import { handler as page } from './page.js';
 import { handler as refundOrder } from './refund-order.js';
 import { handler as robots } from './robots.js';
 import { handler as sendNewsletter } from './send-newsletter.js';
@@ -23,6 +25,7 @@ import { handler as verifyPayment } from './verify-payment.js';
 
 export const ROUTES: Record<string, Handler> = {
   'admin-create-order': adminCreateOrder,
+  'cloudinary-sign': cloudinarySign,
   'create-razorpay-order': createRazorpayOrder,
   'cron-cleanup': cronCleanup,
   'health': health,
@@ -30,6 +33,7 @@ export const ROUTES: Record<string, Handler> = {
   'newsletter-link': newsletterLink,
   'notify-order-status': notifyOrderStatus,
   'razorpay-webhook': razorpayWebhook,
+  page,
   'refund-order': refundOrder,
   'robots': robots,
   'send-newsletter': sendNewsletter,

@@ -1,3 +1,4 @@
+import { imgUrl } from '../../shared/media';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Minus, Plus, Trash2 } from 'lucide-react';
@@ -18,7 +19,7 @@ export default function Cart() {
               <AnimatePresence initial={false}>
                 {priced.map((l) => (
                   <motion.li key={l.variantId} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -40, height: 0, marginBottom: 0 }} transition={{ duration: 0.35 }} className="gloss-card flex gap-4 p-4">
-                    <Link to={`/product/${l.slug}`} className="relative z-10 h-28 w-24 shrink-0 overflow-hidden rounded-2xl bg-pearl-100">{l.image ? <img src={l.image} alt="" className="h-full w-full object-cover" /> : <div className="p-3"><ProductArt kind={garmentFor({ name: l.name })} color={l.color} /></div>}</Link>
+                    <Link to={`/product/${l.slug}`} className="relative z-10 h-28 w-24 shrink-0 overflow-hidden rounded-2xl bg-pearl-100">{l.image ? <img src={imgUrl(l.image, 240)} alt={l.name} className="h-full w-full object-cover" /> : <div className="p-3"><ProductArt kind={garmentFor({ name: l.name })} color={l.color} /></div>}</Link>
                     <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between">
                       <div><Link to={`/product/${l.slug}`} className="font-display font-semibold hover:text-brand-600">{l.name}</Link><p className="text-sm text-ink-500">{l.color} · {l.size}</p></div>
                       <div className="flex flex-wrap items-center justify-between gap-y-2">

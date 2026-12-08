@@ -9,6 +9,8 @@ import { isTamilNaduPincode, isValidPincode, parseEta } from '../shared/delivery
 import { checkEnv } from '../shared/envSpec';
 import { garmentFor } from '../src/lib/placeholder';
 import { SAMPLE_PRODUCTS, SIZES } from './sample-products';
+import { cld, imgSrcSet, imgUrl, isCloudinary, ogUrl, videoPoster, videoUrl, VIDEO_TX } from '../shared/media';
+import { cloudinarySignature } from '../server/cloudinary-sign';
 
 let n = 0; const pending: Promise<void>[] = [];
 const t = (name: string, fn: () => void | Promise<void>) => {
@@ -181,6 +183,26 @@ t('deploy: the router answers an unknown endpoint with 404 and runs a known one'
   assert.equal((await call('/api/router')).status, 404);
   const robots = await call('/api/router?route=robots');
   assert.equal(robots.status, 200); assert.match(robots.body, /User-agent/);
+});
+
+
+// ---- Cloudinary: delivery addresses and the upload signature ----
+const CL_IMG = 'https://res.cloudinary.com/demo/image/upload/v1700000000/aureson/shirt.jpg';
+const CL_VID = 'https://res.cloudinary.com/demo/video/upload/v1700000000/aureson/clip.mp4';
+t('media: a Cloudinary picture gets its size and format in the address, other addresses are left alone', () => {
+  assert.equal(imgUrl(CL_IMG, 640), 'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_640/v1700000000/aureson/shirt.jpg');
+  const sb = 'https://abc.supabase.co/storage/v1/object/public/site-media/x.jpg';
+  assert.equal(imgUrl(sb, 640), sb); assert.equal(cld(null, 'w_1'), ''); assert.ok(!isCloudinary(sb)); assert.equal(imgSrcSet(sb, [300, 600]), undefined);
+  assert.match(imgSrcSet(CL_IMG, [300, 600]) ?? '', /w_300.* 300w, .*w_600.* 600w/);
+});
+t('media: video delivery is the light H.264 version, with a poster from its first frame; share pictures are JPEG', () => {
+  assert.equal(videoUrl(CL_VID), `https://res.cloudinary.com/demo/video/upload/${VIDEO_TX}/v1700000000/aureson/clip.mp4`);
+  assert.equal(videoPoster(CL_VID), 'https://res.cloudinary.com/demo/video/upload/so_0,f_jpg,q_auto,c_limit,w_1280/v1700000000/aureson/clip.jpg');
+  assert.equal(videoPoster(CL_IMG), undefined);
+  assert.match(ogUrl(CL_IMG), /f_jpg/);
+});
+t('cloudinary: the upload signature matches the example in the Cloudinary documentation', () => {
+  assert.equal(cloudinarySignature({ eager: 'w_400,h_300,c_pad|w_260,h_200,c_crop', public_id: 'sample_image', timestamp: 1315060510 }, 'abcd'), 'bfd09f95f331f558cbd1320e67aa8d488770583e');
 });
 
 await Promise.all(pending);

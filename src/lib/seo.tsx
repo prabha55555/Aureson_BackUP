@@ -7,7 +7,7 @@ function setMeta(attr: 'name' | 'property', key: string, value: string) {
   if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
   el.setAttribute('content', value);
 }
-export interface SeoProps { title?: string; description?: string; image?: string | null; path?: string; type?: 'website' | 'product'; noindex?: boolean; jsonLd?: Record<string, unknown> | null }
+export interface SeoProps { title?: string; description?: string; image?: string | null; path?: string; type?: 'website' | 'product'; noindex?: boolean; jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null }
 
 /** Sets the page title, description, social-share tags, canonical URL and optional JSON-LD for the current page. */
 export function useSeo({ title, description, image, path, type = 'website', noindex, jsonLd }: SeoProps) {

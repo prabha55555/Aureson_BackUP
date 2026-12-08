@@ -1,3 +1,4 @@
+import { imgUrl } from '../../shared/media';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchCategories } from '../lib/api';
@@ -26,7 +27,7 @@ export default function ShopByGarment() {
               <Link key={c.id} to={`/shop?cat=${c.slug}`} className="gloss-card group block w-40 shrink-0 snap-start sm:w-44 lg:w-auto">
                 <div className="zoom-wrap relative aspect-square bg-mint-100">
                   <div className="absolute inset-0">
-                    {c.image_url ? <img src={c.image_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center p-3"><ProductArt kind={kind} color={COLOURS[i % COLOURS.length]} label={c.name} /></div>}
+                    {c.image_url ? <img src={imgUrl(c.image_url, 640)} alt={c.name} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center p-3"><ProductArt kind={kind} color={COLOURS[i % COLOURS.length]} label={c.name} /></div>}
                   </div>
                 </div>
                 <p className="relative z-10 px-3 py-3 text-center font-display text-sm font-semibold leading-snug">{c.name}</p>

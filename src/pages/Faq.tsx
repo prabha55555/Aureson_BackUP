@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { PageHero } from '../components/ui';
@@ -7,6 +7,13 @@ import { useContentList } from '../lib/content';
 export default function Faq() {
   const items = useContentList<{ q: string; a: string }>('faq_items');
   const [open, setOpen] = useState<number | null>(0);
+  useEffect(() => { // FAQ rich results: the same questions and answers as on the page
+    const id = 'ld-faq'; document.getElementById(id)?.remove();
+    if (!items.length) return;
+    const s = document.createElement('script'); s.id = id; s.type = 'application/ld+json';
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c');
+    document.head.appendChild(s); return () => { document.getElementById(id)?.remove(); };
+  }, [items]);
   return (
     <>
       <PageHero eyebrow="FAQs" title="Questions, answered" />

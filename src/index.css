@@ -322,10 +322,13 @@ h1.font-display, h2.font-display, .h-display { letter-spacing: -0.028em; }
    turns back a little after the pointer has really left. Touch screens and keyboards use the Details button. */
 .flip-scene { perspective: 1400px; position: relative; }
 .flip-scene.is-flipped { z-index: 5; }                       /* the turned card sits above its neighbours instead of being clipped by them */
-.flip-inner { position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform .65s var(--ease); will-change: transform; }
+.flip-inner { position: relative; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,.05,.25,1); will-change: transform; }
 .flip-inner.is-flipped { transform: rotateY(180deg); }
 .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+/* the faces of a flip card must not also lift on hover: that replaced the back face's rotation (it vanished under the pointer and the card turned again) and moved the front out from under the cursor */
+.flip-scene .gloss-card:hover { transform: none; }
+.flip-scene .flip-back.gloss-card, .flip-scene .flip-back.gloss-card:hover { transform: rotateY(180deg); }
 
 /* ---- Scroll-linked rise for cards (CSS scroll timeline; browsers without it simply show the cards) ---- */
 @supports (animation-timeline: view()) {

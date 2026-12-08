@@ -39,10 +39,13 @@ const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 // Pages without their own SEO block get a title here (so the tab never shows the previous page's title).
 const ROUTE_SEO: Record<string, SeoProps> = {
   '/about': { title: 'About us', description: 'Aureson Apparels is a Tiruppur knitwear maker: quality tees, gym wear and custom team apparel.' },
-  '/contact': { title: 'Contact us' }, '/faq': { title: 'FAQs' }, '/reviews': { title: 'Customer reviews' },
+  '/contact': { title: 'Contact us', description: 'Talk to Aureson Apparels in Tiruppur: call, WhatsApp or send an enquiry for custom and bulk orders.' },
+  '/faq': { title: 'FAQs', description: 'Answers about ordering, custom printing, bulk orders, shipping, returns and payments at Aureson Apparels.' },
+  '/reviews': { title: 'Customer reviews', description: 'What customers say about Aureson Apparels T-shirts, gym wear and custom orders.' },
   '/custom-tshirts': { title: 'Custom T-shirts', description: 'Custom printed and embroidered T-shirts for teams, schools and brands. Upload your design and get a quotation on WhatsApp.' },
   '/services': { title: 'Services', description: 'Custom printing and embroidery, bulk orders, ready-stock gym wear and delivery across India from Tiruppur.' },
-  '/shipping-policy': { title: 'Shipping policy' }, '/returns-policy': { title: 'Returns & refunds' }, '/privacy-policy': { title: 'Privacy policy' }, '/terms': { title: 'Terms & conditions' }, '/cookies': { title: 'Cookies policy' },
+  '/shipping-policy': { title: 'Shipping policy', description: 'How and when Aureson Apparels delivers across India.' }, '/returns-policy': { title: 'Returns & refunds', description: 'Returns, exchanges and refunds at Aureson Apparels.' },
+  '/privacy-policy': { title: 'Privacy policy', description: 'How Aureson Apparels collects, uses and protects your information.' }, '/terms': { title: 'Terms & conditions', description: 'The terms for using the Aureson Apparels website and buying from us.' }, '/cookies': { title: 'Cookies policy', description: 'How the Aureson Apparels website uses cookies.' },
   '/cart': { title: 'Your cart', noindex: true }, '/account': { title: 'My account', noindex: true }, '/orders': { title: 'Orders & tracking', noindex: true },
   '/login': { title: 'Sign in', noindex: true }, '/register': { title: 'Create account', noindex: true }, '/forgot-password': { title: 'Reset password', noindex: true }, '/reset-password': { title: 'Reset password', noindex: true }, '/staff-login': { title: 'Staff login', noindex: true },
 };

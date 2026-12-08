@@ -8,6 +8,7 @@ import { FEATURES } from '../lib/config';
 import WishlistButton from './Wishlist';
 import { ModelViewer } from './ProductViewer';
 import { effectivePercent } from '../../shared/pricing';
+import { imgSrcSet, imgUrl } from '../../shared/media';
 import { displayPrice, isNew } from '../lib/shopFilter';
 
 /**
@@ -29,8 +30,9 @@ function useNearView<T extends Element>(sticky = true) {
   return [ref, seen] as const;
 }
 
-const FLIP_IN_MS = 380;    // a mouse must rest on the card this long before it turns (a pointer passing over does nothing)
-const FLIP_OUT_MS = 260;   // and must be away this long before it turns back (a small slip off the edge does nothing)
+const FLIP_IN_MS = 500;    // a mouse must rest on the card this long before it turns (a pointer passing over does nothing)
+const FLIP_OUT_MS = 450;   // and must be away this long before it turns back (a small slip off the edge does nothing)
+const FLIP_TURN_MS = 1000; // one turn lasts this long (the CSS transition is the same); nothing can start another turn until it is over
 
 export default function ProductCard({ p }: { p: Product }) {
   const s = stockLabel(p);
@@ -43,14 +45,24 @@ export default function ProductCard({ p }: { p: Product }) {
   // 3D for every product: its own .glb when it has one, otherwise a garment built in code (tee or shorts) with the product's photo on the front
   const garment = p.categories?.body_part === 'lower' ? 'shorts' : 'tee';
   const [flipped, setFlipped] = useState(false);
+  // One turn per intended hover. The pointer only says "inside" or "outside" (movement over the card does nothing); the card
+  // turns when that has stayed true for a moment, never while a turn is still running, and a pointer that changes its mind
+  // before the moment is up cancels it. So small cursor movements can never shake the card or turn it back and forth.
   const hoverTimer = useRef<number | undefined>(undefined);
+  const inside = useRef(false);
+  const turnEnds = useRef(0);
+  const flippedNow = useRef(false); flippedNow.current = flipped;
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
-  // Mouse only: touch and pen use the Details button, the keyboard uses it too.
-  const hoverFlip = (to: boolean) => (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
+  const turnTo = useCallback((to: boolean) => { turnEnds.current = Date.now() + FLIP_TURN_MS; setFlipped(to); }, []);
+  const settle = useCallback(() => {
     window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = window.setTimeout(() => setFlipped(to), to ? FLIP_IN_MS : FLIP_OUT_MS);
-  };
+    const want = inside.current;
+    if (want === flippedNow.current) return;
+    const wait = Math.max(want ? FLIP_IN_MS : FLIP_OUT_MS, turnEnds.current - Date.now() + 80);
+    hoverTimer.current = window.setTimeout(() => { if (inside.current === want && flippedNow.current !== want) turnTo(want); }, wait);
+  }, [turnTo]);
+  // Mouse only: touch and pen use the Details button, the keyboard uses it too.
+  const hover = (on: boolean) => (e: React.PointerEvent) => { if (e.pointerType !== 'mouse') return; inside.current = on; settle(); };
   const [modelOk, setModelOk] = useState(true);
   const [modelReady, setModelReady] = useState(false);
   const [mediaRef, nearView] = useNearView<HTMLDivElement>(!!p.model_url);
@@ -61,13 +73,13 @@ export default function ProductCard({ p }: { p: Product }) {
   // when the 3D viewer leaves the screen, the photo (or flat placeholder) comes back until it is ready again
   useEffect(() => { if (!live) setModelReady(false); }, [live]);
   const photo = hasPhoto ? (
-    <img src={p.image_urls[0]} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+    <img src={imgUrl(p.image_urls[0], 640)} srcSet={imgSrcSet(p.image_urls[0], [360, 640, 960])} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
   ) : (
     <div className="grid h-full place-items-center p-6"><ProductArt kind={kind} color={colors[0] || 'Red'} label={p.name} /></div>
   );
   return (
     <div className="scroll-rise">
-      <div className={`flip-scene${flipped ? ' is-flipped' : ''}`} onPointerEnter={hoverFlip(true)} onPointerLeave={hoverFlip(false)}>
+      <div className={`flip-scene${flipped ? ' is-flipped' : ''}`} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
         <div className={`flip-inner ${flipped ? 'is-flipped' : ''}`}>
           {/* front: photo (replaced by the turning 3D garment once it is ready) and the basics */}
           <div className="flip-front">
@@ -94,7 +106,7 @@ export default function ProductCard({ p }: { p: Product }) {
                   <span className="hidden text-xs text-ink-500 sm:block">{[p.fabric, p.gsm ? `${p.gsm} GSM` : null].filter(Boolean).join(' · ')}</span>
                 </div>
                 {(p.bulk_tiers?.length ?? 0) > 0 && <p className="mt-2 text-xs font-medium text-emerald-700">Bulk: {p.bulk_tiers[0].min_qty}+ pcs save {p.bulk_tiers[0].percent}%</p>}
-                <button type="button" aria-pressed={flipped} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFlipped((f) => !f); }}
+                <button type="button" aria-pressed={flipped} onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.clearTimeout(hoverTimer.current); if (Date.now() >= turnEnds.current) turnTo(!flipped); }}
                   className="mt-3 inline-flex items-center rounded-full bg-lilac-100 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-lilac-200">
                   {flipped ? 'Back to photo' : 'Details'}
                 </button>

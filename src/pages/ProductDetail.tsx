@@ -1,3 +1,4 @@
+import { imgSrcSet, imgUrl, ogUrl } from '../../shared/media';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -73,11 +74,12 @@ export default function ProductDetail() {
   const has3d = !modelFailed && (!!p?.model_url || FEATURES.proceduralGarment3D); // real uploaded model, or the optional in-code cut-out
   const seoDesc = p ? (p.meta_description || p.description || p.long_description || '') : '';
   useSeo(p ? {
-    title: p.meta_title || p.name, description: seoDesc || `${p.name} from Aureson Apparels, made in Tiruppur.`, image: p.image_urls[0], path: `/product/${p.slug}`, type: 'product',
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: (seoDesc || p.name).slice(0, 500), image: p.image_urls, sku: p.slug, brand: { '@type': 'Brand', name: 'Aureson Apparels' },
+    title: p.meta_title || p.name, description: seoDesc || `${p.name} from Aureson Apparels, made in Tiruppur.`, image: ogUrl(p.image_urls[0]), path: `/product/${p.slug}`, type: 'product',
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${siteBase()}/` }, { '@type': 'ListItem', position: 2, name: 'Shop', item: `${siteBase()}/shop` }, { '@type': 'ListItem', position: 3, name: p.name, item: `${siteBase()}/product/${p.slug}` }] },
+      { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: (seoDesc || p.name).slice(0, 500), image: p.image_urls, sku: p.slug, brand: { '@type': 'Brand', name: 'Aureson Apparels' },
       ...(p.categories?.name ? { category: p.categories.name } : {}),
       offers: { '@type': 'Offer', url: `${siteBase()}/product/${p.slug}`, priceCurrency: 'INR', price: String(Math.round(unitPrice(Number(p.price), effectivePercent(p, 1)) * 100) / 100), availability: stockLabel(p).ok ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' },
-      ...(reviews.filter((r) => r.rating).length ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: (reviews.reduce((s, r) => s + (r.rating ?? 0), 0) / reviews.filter((r) => r.rating).length).toFixed(1), reviewCount: reviews.filter((r) => r.rating).length } } : {}) },
+      ...(reviews.filter((r) => r.rating).length ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: (reviews.reduce((s, r) => s + (r.rating ?? 0), 0) / reviews.filter((r) => r.rating).length).toFixed(1), reviewCount: reviews.filter((r) => r.rating).length } } : {}) }],
   } : { title: p === null ? 'Product not found' : 'Product', noindex: p === null });
   useEffect(() => { if (p) { pushRecent(p.slug); track('view_item', { value: Number(p.price), items: [{ id: p.id, name: p.name, price: Number(p.price) }] }); } }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const loadReviews = (id: string) => fetchReviews(id).then(setReviews).catch(() => setReviews([]));
@@ -144,14 +146,14 @@ export default function ProductDetail() {
         <div className="flex min-w-0 flex-col-reverse gap-4 lg:flex-row">
           {p.image_urls.length > 1 && (
             <div className="no-scrollbar flex gap-3 overflow-x-auto lg:max-h-[34rem] lg:flex-col lg:overflow-y-auto">
-              {p.image_urls.map((u, i) => <button key={u} onClick={() => setImg(i)} aria-label={`Show image ${i + 1}`} className={`h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${i === img ? 'border-brand-500 shadow-red' : 'border-transparent opacity-70 hover:opacity-100'}`}><img src={u} alt="" className="h-full w-full object-cover" loading="lazy" /></button>)}
+              {p.image_urls.map((u, i) => <button key={u} onClick={() => setImg(i)} aria-label={`Show image ${i + 1}`} className={`h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${i === img ? 'border-brand-500 shadow-red' : 'border-transparent opacity-70 hover:opacity-100'}`}><img src={imgUrl(u, 200)} alt={`${p.name}, photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" decoding="async" /></button>)}
             </div>
           )}
           <div className={`gloss-card relative aspect-[4/5] flex-1 bg-cement-100 ${mode === 'photos' ? 'cursor-zoom-in' : ''}`}
             onMouseMove={(e) => { if (mode !== 'photos') return; const r = e.currentTarget.getBoundingClientRect(); setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }} onMouseLeave={() => setZoom(null)}>
             {mode === 'photos' && <AnimatePresence mode="wait">
               <motion.div key={img} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-                {p.image_urls[img] ? <img src={p.image_urls[img]} alt={p.name} className="h-full w-full object-cover transition-transform duration-200" style={zoom ? { transform: 'scale(1.9)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} /> : <ReferenceGallery kind={kind} color={color || 'Red'} colors={[...new Set(variants.map((v) => v.color))]} name={p.name} />}
+                {p.image_urls[img] ? <img src={imgUrl(p.image_urls[img], 1200)} srcSet={imgSrcSet(p.image_urls[img], [640, 960, 1200, 1600])} sizes="(min-width: 1024px) 50vw, 100vw" alt={p.name} className="h-full w-full object-cover transition-transform duration-200" style={zoom ? { transform: 'scale(1.9)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} /> : <ReferenceGallery kind={kind} color={color || 'Red'} colors={[...new Set(variants.map((v) => v.color))]} name={p.name} />}
               </motion.div>
             </AnimatePresence>}
             <Suspense fallback={<div className="skeleton absolute inset-0" />}>
@@ -274,7 +276,7 @@ export default function ProductDetail() {
           <div className="mt-5 grid gap-6 md:grid-cols-[1fr_20rem]">
             <div className="space-y-4">{reviews.length === 0 ? <p className="glass rounded-2xl p-6 text-sm text-ink-500">No reviews yet. Be the first to review this product.</p> : reviews.map((r) => (
               <article key={r.id} className="gloss-card"><div className="relative z-10 p-5"><div className="flex items-center gap-3"><span className="btn-dark grid h-9 w-9 place-items-center rounded-full text-xs font-bold">{r.customer_name.slice(0, 1).toUpperCase()}</span><div><p className="text-sm font-semibold">{r.customer_name}</p>{r.created_at && <p className="text-xs text-ink-400">{dateFmt(r.created_at)}</p>}</div></div>
-                {r.rating && <div className="mt-3"><Stars value={r.rating} size={14} /></div>}{r.title && <h3 className="mt-1 font-display font-semibold">{r.title}</h3>}{r.text && <p className="mt-1 text-sm leading-relaxed text-ink-600">{r.text}</p>}{r.photo_url && <img src={r.photo_url} alt="" loading="lazy" className="mt-3 h-28 rounded-xl object-cover" />}</div></article>))}</div>
+                {r.rating && <div className="mt-3"><Stars value={r.rating} size={14} /></div>}{r.title && <h3 className="mt-1 font-display font-semibold">{r.title}</h3>}{r.text && <p className="mt-1 text-sm leading-relaxed text-ink-600">{r.text}</p>}{r.photo_url && <img src={r.photo_url} alt={`Photo shared by ${r.customer_name}`} loading="lazy" className="mt-3 h-28 rounded-xl object-cover" />}</div></article>))}</div>
             <ReviewForm productId={p.id} onDone={() => undefined} />
           </div></Reveal></section>
       </div>

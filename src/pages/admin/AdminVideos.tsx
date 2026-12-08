@@ -17,7 +17,7 @@ export default function AdminVideos() {
   const upd = async (id: string, patch: Partial<SiteVideo>) => { await supabase.from('site_videos').update(patch).eq('id', id); load(); };
   return (
     <div><h1 className="h-display text-3xl">Advertisement videos</h1>
-      <p className="text-sm text-ink-500">Shown under “Wear the Comfort” as a landscape (16:9) carousel. MP4 or WebM, up to 100 MB. Keep clips short for fast loading.</p>
+      <p className="text-sm text-ink-500">Shown under “Wear the Comfort” as a landscape (16:9) carousel. MP4 (H.264 video, AAC audio) or WebM. For fast loading export at 1280 × 720, about 2 to 3 Mbit/s, so a 30-second clip is under 10 MB. Add a poster image so a picture shows while the video loads.</p>
       <form onSubmit={add} className="glass mt-5 grid gap-4 rounded-2xl p-5 md:grid-cols-2">
         <MediaField label="Video (16:9)" accept="video/mp4,video/webm" value={d.video_url} onChange={(v) => setD({ ...d, video_url: v })} />
         <MediaField label="Poster image (optional)" value={d.poster_url} onChange={(v) => setD({ ...d, poster_url: v })} />

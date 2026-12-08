@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Star, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, Star, Volume2, VolumeX } from 'lucide-react';
 import { fetchBanners, fetchReviews, fetchVideos } from '../lib/api';
 import type { Banner, Product, Review, SiteVideo } from '../lib/types';
 import { useContent } from '../lib/content';
+import { imgUrl, videoPoster, videoUrl } from '../../shared/media';
 import { Reveal } from './motion';
 import ProductCard from './ProductCard';
 import BannerArt from './BannerArt';
@@ -30,8 +31,8 @@ export function BannerCarousel() {
           ) : (
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.picture key={b!.id} className="absolute inset-0 block" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}>
-                <source media="(min-width: 640px)" srcSet={b!.desktop_url || b!.mobile_url || ''} />
-                <img src={b!.mobile_url || b!.desktop_url || ''} alt={b!.alt || 'Aureson Apparels banner'} className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : 'auto'} />
+                <source media="(min-width: 640px)" srcSet={imgUrl(b!.desktop_url || b!.mobile_url, 1800)} />
+                <img src={imgUrl(b!.mobile_url || b!.desktop_url, 900)} alt={b!.alt || 'Aureson Apparels banner'} className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : 'auto'} />
               </motion.picture>
             </AnimatePresence>
           )}
@@ -48,23 +49,48 @@ export function BannerCarousel() {
 }
 
 /* ---------------- "Wear the Comfort" + horizontal ad-video carousel (auto + swipe) ---------------- */
+/** True when the visitor asked the browser to save data (or is on a very slow link): then videos wait for a tap instead of downloading by themselves. */
+const dataSaver = () => { const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; return !!c && (!!c.saveData || c.effectiveType === 'slow-2g' || c.effectiveType === '2g'); };
+
 export function VideoCarousel() {
   const title = useContent('comfort_title'); const sub = useContent('comfort_sub');
   const [videos, setVideos] = useState<SiteVideo[] | null>(null);
   const [active, setActive] = useState(0); const [muted, setMuted] = useState(true); const [hover, setHover] = useState(false);
-  const track = useRef<HTMLDivElement>(null); const vids = useRef<(HTMLVideoElement | null)[]>([]);
+  const [onScreen, setOnScreen] = useState(false);                  // the carousel is near the viewport: only then does anything download or play
+  const [waiting, setWaiting] = useState<number | null>(null);     // the slide that is buffering
+  const [raw, setRaw] = useState<number[]>([]);                      // slides whose light version is not ready yet (just uploaded): they use the original file for now
+  const [bad, setBad] = useState<number[]>([]);                     // slides whose file this browser could not play
+  const [tapToPlay, setTapToPlay] = useState(false);                // the browser refused to start by itself (low-power mode, data saver)
+  const wrap = useRef<HTMLDivElement>(null); const track = useRef<HTMLDivElement>(null); const vids = useRef<(HTMLVideoElement | null)[]>([]);
   const reduce = useReducedMotion();
   useEffect(() => { fetchVideos().then(setVideos).catch(() => setVideos([])); }, []);
   const n = videos?.length ?? 0;
 
+  useEffect(() => { // download and play only while the carousel is near the screen
+    const el = wrap.current; if (!el || n === 0) return;
+    if (typeof IntersectionObserver === 'undefined') { setOnScreen(true); return; }
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: '240px 0px' });
+    io.observe(el); return () => io.disconnect();
+  }, [n]);
   useEffect(() => { // which slide is centred
     const el = track.current; if (!el || n === 0) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i)); }), { root: el, threshold: 0.6 });
     Array.from(el.children).forEach((c) => io.observe(c)); return () => io.disconnect();
   }, [n]);
-  useEffect(() => { vids.current.forEach((v, k) => { if (!v) return; if (k === active && !reduce) { v.muted = muted; v.play().catch(() => undefined); } else v.pause(); }); }, [active, muted, n, reduce]);
+  useEffect(() => { // exactly one slide plays: the centred one, while the page is visible
+    const run = () => vids.current.forEach((v, k) => {
+      if (!v) return;
+      if (k === active && onScreen && !document.hidden && !reduce && !bad.includes(k) && !(tapToPlay && v.paused && dataSaver())) {
+        v.muted = muted;
+        const p = v.play(); if (p) p.then(() => setTapToPlay(false)).catch(() => setTapToPlay(true));
+      } else v.pause();
+    });
+    run(); document.addEventListener('visibilitychange', run); return () => document.removeEventListener('visibilitychange', run);
+  }, [active, muted, n, reduce, onScreen, bad, tapToPlay]);
+  useEffect(() => { if (onScreen && dataSaver()) setTapToPlay(true); }, [onScreen]);
   const go = (k: number) => { const el = track.current; const c = el?.children[k] as HTMLElement | undefined; if (el && c) el.scrollTo({ left: c.offsetLeft - (el.clientWidth - c.clientWidth) / 2, behavior: 'smooth' }); };
-  useEffect(() => { if (n < 2 || hover || reduce) return; const t = setTimeout(() => go((active + 1) % n), 7000); return () => clearTimeout(t); }, [active, n, hover, reduce]);
+  useEffect(() => { if (n < 2 || hover || reduce || !onScreen) return; const t = setTimeout(() => go((active + 1) % n), 8000); return () => clearTimeout(t); }, [active, n, hover, reduce, onScreen]);
+  const playNow = () => { const v = vids.current[active]; if (!v) return; v.muted = muted; v.play().then(() => setTapToPlay(false)).catch(() => undefined); };
 
   return (
     <section className="section">
@@ -72,11 +98,18 @@ export function VideoCarousel() {
         <Reveal className="text-center"><p className="eyebrow justify-center">Aureson</p><h2 className="h-display mt-3 text-4xl sm:text-6xl">{title}</h2><p className="mx-auto mt-3 max-w-xl text-ink-500">{sub}</p></Reveal>
       </div>
       {videos === null ? <div className="container-x mt-8"><div className="skeleton aspect-video" /></div> : n === 0 ? null : (
-        <div className="relative mt-8" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+        <div ref={wrap} className="relative mt-8" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
           <div ref={track} className="no-scrollbar relative flex snap-x snap-mandatory gap-4 overflow-x-auto px-[7%] sm:gap-6 md:px-[14%]" style={{ scrollbarWidth: 'none' }}>
             {videos.map((v, k) => (
               <div key={v.id} data-i={k} className={`relative aspect-video w-[86%] shrink-0 snap-center overflow-hidden rounded-[1.5rem] bg-ink transition-[transform,opacity,width,border-radius] duration-700 md:w-[72%] md:rounded-[2rem] ${k === active ? 'scale-100 opacity-100' : 'scale-[.94] opacity-60'}`}>
-                <video ref={(el) => { vids.current[k] = el; }} src={v.video_url} poster={v.poster_url ?? undefined} muted loop playsInline preload={k === 0 ? 'auto' : 'metadata'} className="h-full w-full object-cover" aria-label={v.title || 'Aureson video'} />
+                {/* a poster shows at once; the file itself downloads only for the centred slide (and its neighbour's header), never for far slides */}
+                <video ref={(el) => { vids.current[k] = el; }} src={onScreen || k === 0 ? (v.poster_url || videoPoster(v.video_url) ? (raw.includes(k) ? v.video_url : videoUrl(v.video_url)) : `${raw.includes(k) ? v.video_url : videoUrl(v.video_url)}#t=0.1`) : undefined} poster={v.poster_url ? imgUrl(v.poster_url, 1280) : videoPoster(v.video_url)}
+                  muted loop playsInline disablePictureInPicture preload={!onScreen ? 'none' : k === active ? 'auto' : Math.abs(k - active) === 1 ? 'metadata' : 'none'}
+                  onWaiting={() => setWaiting(k)} onPlaying={() => setWaiting((w) => (w === k ? null : w))} onCanPlay={() => setWaiting((w) => (w === k ? null : w))}
+                  onError={() => { if (!raw.includes(k) && videoUrl(v.video_url) !== v.video_url) setRaw((r) => [...r, k]); else setBad((b) => (b.includes(k) ? b : [...b, k])); }} className="h-full w-full object-cover" aria-label={v.title || 'Aureson video'} />
+                {k === active && waiting === k && !bad.includes(k) && <span role="status" className="absolute inset-0 grid place-items-center bg-ink/20"><span className="h-10 w-10 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-label="Loading video" /></span>}
+                {k === active && tapToPlay && !bad.includes(k) && <button type="button" onClick={playNow} aria-label="Play video" className="absolute inset-0 grid place-items-center bg-ink/25"><span className="grid h-16 w-16 place-items-center rounded-full bg-white/90 text-ink shadow-lift"><Play size={26} fill="currentColor" /></span></button>}
+                {bad.includes(k) && <span role="alert" className="absolute inset-x-4 bottom-4 rounded-xl bg-ink/70 px-3 py-2 text-center text-xs font-medium text-white">This video can’t be played on this device.</span>}
                 {v.title && <span className="glass absolute bottom-4 left-4 rounded-full px-4 py-1.5 text-xs font-semibold">{v.title}</span>}
               </div>
             ))}
@@ -108,7 +141,7 @@ export function ReviewsMarquee() {
         {r.title && <h3 className="mt-2 font-display text-sm font-semibold">{r.title}</h3>}
         {r.text && <p className="mt-2 line-clamp-5 text-sm leading-relaxed text-ink-600">“{r.text}”</p>}
         <div className="mt-auto flex items-center gap-3 pt-4">
-          {r.photo_url ? <img src={r.photo_url} alt="" loading="lazy" className="h-9 w-9 rounded-full object-cover" /> : <span className="btn-dark grid h-9 w-9 place-items-center rounded-full text-xs font-bold">{r.customer_name.slice(0, 1).toUpperCase()}</span>}
+          {r.photo_url ? <img src={imgUrl(r.photo_url, 120)} alt={`${r.customer_name}, customer`} loading="lazy" decoding="async" className="h-9 w-9 rounded-full object-cover" /> : <span className="btn-dark grid h-9 w-9 place-items-center rounded-full text-xs font-bold">{r.customer_name.slice(0, 1).toUpperCase()}</span>}
           <span className="text-sm font-semibold">{r.customer_name}</span>
         </div>
       </div>
