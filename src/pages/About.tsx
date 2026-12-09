@@ -35,7 +35,7 @@ export default function About() {
     points: useContent('founder_points').split('\n').map((s) => s.trim()).filter(Boolean),
   };
   const initials = f.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  const stats = [['2022', 'Established'], ['30+', 'Colours'], ['140–400', 'GSM fabrics'], [`${SITE.moq} pcs`, 'Minimum bulk order']];
+  const stats = [['2016', 'Established'], ['30+', 'Colours'], ['140–400', 'GSM fabrics'], [`${SITE.moq} pcs`, 'Minimum bulk order']];
   return (
     <>
       <PageHero eyebrow="About us" title={c.title}>{c.intro}</PageHero>

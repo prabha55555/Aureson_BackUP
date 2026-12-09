@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
-import type { Banner, Category, Product, Review, SiteVideo } from './types';
+import type { Banner, Category, GarmentInfo, Product, Review, SiteVideo } from './types';
+import { cleanGarmentInfo } from './garments';
 
 const PRODUCT_SELECT = '*, categories(name,slug,body_part), product_variants(*)';
 
@@ -55,10 +56,18 @@ export function stockLabel(p: Product): { text: string; ok: boolean } {
 }
 
 export async function fetchBanners(): Promise<Banner[]> {
-  const { data } = await supabase.from('banners').select('*').eq('is_active', true).order('sort_order');
+  const { data, error } = await supabase.from('banners').select('*').eq('is_active', true).order('sort_order');
+  if (error) throw error;   // a failed request must not look like "no banners" (the slider keeps what it already shows)
   return (data ?? []) as Banner[];
 }
 export async function fetchVideos(): Promise<SiteVideo[]> {
   const { data } = await supabase.from('site_videos').select('*').eq('is_active', true).order('sort_order');
   return (data ?? []) as SiteVideo[];
+}
+
+/** The admin-written page for one garment, or null when there is none (or migration 014 has not been run yet: the Services page then builds itself from the products). */
+export async function fetchGarmentInfo(categoryId: string): Promise<GarmentInfo | null> {
+  const { data, error } = await supabase.from('garment_info').select('*').eq('category_id', categoryId).eq('is_active', true).maybeSingle();
+  if (error || !data) return null;
+  return cleanGarmentInfo(data as Record<string, unknown>);
 }

@@ -1,3 +1,4 @@
+import Select from './Select';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
@@ -79,17 +80,17 @@ export default function EnquiryForm({ kind, title, extra, defaults }: { kind: Ki
           <div><label className="label" htmlFor="e-email">Email</label><input id="e-email" name="email" type="email" maxLength={160} className="field" autoComplete="email" /></div>
           {kind !== 'contact' && <div><label className="label" htmlFor="e-co">Company / school / team</label><input id="e-co" name="company" maxLength={160} className="field" /></div>}
           {kind !== 'contact' && (<>
-            <div><label className="label" htmlFor="e-type">You are a</label><select id="e-type" name="customer_type" className="field"><option>Individual</option><option>Company</option><option>School / college</option><option>Sports team</option><option>Reseller</option></select></div>
+            <div><label className="label" htmlFor="e-type">You are a</label><Select id="e-type" name="customer_type" className="field"><option>Individual</option><option>Company</option><option>School / college</option><option>Sports team</option><option>Reseller</option></Select></div>
             <div><label className="label" htmlFor="e-qty">Quantity (min. 30 pcs for bulk) *</label><input id="e-qty" name="quantity" type="number" min={1} max={1000000} required className="field" defaultValue={defaults?.quantity} /></div>
           </>)}
           {showProduct && (<>
-            <div><label className="label" htmlFor="e-prod">Product</label><select id="e-prod" name="product" className="field" defaultValue={defaults?.product}>{(defaults?.product && !PRODUCTS.includes(defaults.product) ? [defaults.product, ...PRODUCTS] : PRODUCTS).map((x) => <option key={x}>{x}</option>)}</select></div>
-            <div><label className="label" htmlFor="e-fab">Fabric</label><select id="e-fab" name="fabric" className="field" defaultValue={defaults?.fabric}>{FABRICS.map((x) => <option key={x}>{x}</option>)}</select></div>
+            <div><label className="label" htmlFor="e-prod">Product</label><Select id="e-prod" name="product" className="field" defaultValue={defaults?.product}>{(defaults?.product && !PRODUCTS.includes(defaults.product) ? [defaults.product, ...PRODUCTS] : PRODUCTS).map((x) => <option key={x}>{x}</option>)}</Select></div>
+            <div><label className="label" htmlFor="e-fab">Fabric</label><Select id="e-fab" name="fabric" className="field" defaultValue={defaults?.fabric}>{FABRICS.map((x) => <option key={x}>{x}</option>)}</Select></div>
             <div><label className="label" htmlFor="e-gsm">GSM (140–400)</label><input id="e-gsm" name="gsm" type="number" min={140} max={400} className="field" defaultValue={defaults?.gsm} placeholder="e.g. 180" /></div>
             <div><label className="label" htmlFor="e-col">Colour(s)</label><input id="e-col" name="color" maxLength={120} className="field" placeholder="e.g. Navy, White" /></div>
             <div><label className="label" htmlFor="e-sz">Size split</label><input id="e-sz" name="sizes" maxLength={200} className="field" placeholder="e.g. S10, M20, L20, XL10" /></div>
-            <div><label className="label" htmlFor="e-m">Customisation method</label><select id="e-m" name="method" className="field">{METHODS.map((x) => <option key={x}>{x}</option>)}</select></div>
-            <div><label className="label" htmlFor="e-pl">Design placement</label><select id="e-pl" name="placement" className="field">{PLACEMENTS.map((x) => <option key={x}>{x}</option>)}</select></div>
+            <div><label className="label" htmlFor="e-m">Customisation method</label><Select id="e-m" name="method" className="field">{METHODS.map((x) => <option key={x}>{x}</option>)}</Select></div>
+            <div><label className="label" htmlFor="e-pl">Design placement</label><Select id="e-pl" name="placement" className="field">{PLACEMENTS.map((x) => <option key={x}>{x}</option>)}</Select></div>
             <div><label className="label" htmlFor="e-dl">Needed by</label><input id="e-dl" name="deadline" type="date" className="field" /></div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="e-f">Upload logo / design (optional, up to 5 files)</label>

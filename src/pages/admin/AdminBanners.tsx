@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { Banner } from '../../lib/types';
 import { MediaField } from './AdminKit';
+import { imgUrl } from '../../../shared/media';
 
 export default function AdminBanners() {
   const [rows, setRows] = useState<Banner[]>([]); const [d, setD] = useState({ desktop_url: '', mobile_url: '', alt: '', sort_order: '0' }); const [err, setErr] = useState('');
@@ -27,7 +28,7 @@ export default function AdminBanners() {
       </form>
       <div className="mt-6 space-y-3">{rows.map((b) => (
         <div key={b.id} className="glass flex flex-wrap items-center gap-4 rounded-2xl p-4">
-          {b.desktop_url && <img src={b.desktop_url} alt="" className="h-14 rounded-lg" />}{b.mobile_url && <img src={b.mobile_url} alt="" className="h-14 rounded-lg" />}
+          {b.desktop_url && <img src={imgUrl(b.desktop_url, 320)} alt="" className="h-14 rounded-lg" />}{b.mobile_url && <img src={imgUrl(b.mobile_url, 160)} alt="" className="h-14 rounded-lg" />}
           <input type="number" aria-label="Order" className="field !w-20 !py-2" defaultValue={b.sort_order} onBlur={(e) => Number(e.target.value) !== b.sort_order && upd(b.id, { sort_order: Number(e.target.value) })} />
           <button className="btn btn-ghost btn-sm" onClick={() => upd(b.id, { is_active: !b.is_active })}>{b.is_active ? 'Hide' : 'Show'}</button>
           <button className="btn btn-dark btn-sm !px-3" aria-label="Delete banner" onClick={async () => { if (confirm('Delete this banner?')) { await supabase.from('banners').delete().eq('id', b.id); load(); } }}><Trash2 size={14} /></button>

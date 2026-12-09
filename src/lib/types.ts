@@ -10,6 +10,13 @@ export interface Product {
   spin_images?: string[]; model_url?: string | null;
   product_variants?: Variant[];
 }
+/** Admin-written information about one garment (category), shown on the Services page above the Bulk orders section. */
+export interface GarmentSpec { label: string; value: string }
+export interface GarmentPoint { title: string; text: string }
+export interface GarmentInfo {
+  id: string; category_id: string; headline: string | null; intro: string | null; images: string[]; price_from: number | null;
+  specs: GarmentSpec[]; benefits: GarmentPoint[]; features: GarmentPoint[]; customisation: string[]; use_cases: string[]; is_active: boolean;
+}
 export type OrderStatus = 'pending_payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded' | 'expired';
 export interface OrderItem { id: string; product_name: string; size: string; color: string; unit_price: number; quantity: number; image_url: string | null }
 export interface Address { name: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string }

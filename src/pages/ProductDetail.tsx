@@ -1,8 +1,9 @@
-import { imgSrcSet, imgUrl, ogUrl } from '../../shared/media';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { imgUrl, ogUrl } from '../../shared/media';
+import Img from '../components/Img';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BadgePercent, Check, Minus, Plus, Ruler, Star, Tag, Truck } from 'lucide-react';
+import { BadgePercent, Check, Compass, Droplets, Info, Lightbulb, ListChecks, Minus, Plus, Ruler, Star, Tag, Truck, type LucideIcon } from 'lucide-react';
 import { Spinner, Tick } from '../components/ui';
 import { ProductRail } from '../components/Carousels';
 import { Reveal } from '../components/motion';
@@ -27,7 +28,50 @@ import PincodeCheck from '../components/PincodeCheck';
 import RecentlyViewed from '../components/RecentlyViewed';
 import { formatMeasure, sizeChartFor, type Unit } from '../lib/sizeCharts';
 
-const TABS = [['overview', 'About this item'], ['details', 'Product details'], ['howto', 'How to use'], ['care', 'Wash & care'], ['reviews', 'Reviews'], ['related', 'More to explore']] as const;
+const TABS: readonly (readonly [string, string, LucideIcon])[] = [['overview', 'About this item', Info], ['details', 'Product details', ListChecks], ['howto', 'How to use', Lightbulb], ['care', 'Wash & care', Droplets], ['reviews', 'Reviews', Star], ['related', 'More to explore', Compass]];
+
+/**
+ * The bar under the buy box that jumps to each section of the page. It sits in the same column as the sections below it, shows
+ * an icon and a label per section (with the review count), marks the section being read with a red label, a soft tint and a
+ * sliding underline, scrolls sideways on phones (fading at the edges, keeping the active tab in view), and sticks under the
+ * header. When the header slides away on scroll it moves up to the top of the screen (body.hdr-hidden, set by Header).
+ */
+function SectionTabs({ tab, jump, reviewCount }: { tab: string; jump: (id: string) => void; reviewCount: number }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ left: false, right: false });
+  const measure = useCallback(() => { const el = scroller.current; if (el) setEdge({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }); }, []);
+  useEffect(() => {
+    measure(); const el = scroller.current; el?.addEventListener('scroll', measure, { passive: true }); window.addEventListener('resize', measure);
+    return () => { el?.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); };
+  }, [measure]);
+  useEffect(() => { // keep the active tab visible inside the bar (this only scrolls the bar, never the page)
+    const el = scroller.current; const a = el?.querySelector<HTMLElement>('[aria-current="true"]'); if (!el || !a || el.scrollWidth <= el.clientWidth) return;
+    el.scrollTo({ left: a.offsetLeft - (el.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+  }, [tab]);
+  return (
+    <div className="pdp-tabs sticky top-[4.4rem] z-30 mt-10 sm:top-20 sm:mt-12">
+      <nav aria-label="Product sections" className="relative -mx-4 max-w-4xl overflow-hidden border-y border-ink/10 bg-white shadow-[var(--e-sh-2)] sm:mx-auto sm:rounded-2xl sm:border">
+        <div ref={scroller} className="no-scrollbar flex overflow-x-auto px-1 sm:px-1.5">
+          {TABS.map(([id, label, Icon]) => {
+            const on = tab === id;
+            return (
+              <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); jump(id); }} aria-current={on ? 'true' : undefined}
+                className={`relative flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3.5 py-3.5 text-sm font-semibold transition-colors sm:flex-1 sm:px-4 ${on ? 'text-brand-600' : 'text-ink-500 hover:text-ink'}`}>
+                {on && <motion.span layoutId="pdp-tab-tint" aria-hidden className="absolute inset-x-0.5 inset-y-1.5 rounded-xl bg-brand-50" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+                <Icon size={16} aria-hidden className={`relative ${on ? 'text-brand-500' : 'text-ink-400'}`} />
+                <span className="relative">{label}</span>
+                {id === 'reviews' && reviewCount > 0 && <span className={`relative rounded-full px-1.5 text-[11px] font-bold leading-5 ${on ? 'bg-brand-500 text-white' : 'bg-ink/10 text-ink-600'}`}>{reviewCount}</span>}
+                {on && <motion.span layoutId="pdp-tab-line" aria-hidden className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-brand-500" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+              </a>
+            );
+          })}
+        </div>
+        <span aria-hidden className={`pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent transition-opacity ${edge.left ? 'opacity-100' : 'opacity-0'}`} />
+        <span aria-hidden className={`pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent transition-opacity ${edge.right ? 'opacity-100' : 'opacity-0'}`} />
+      </nav>
+    </div>
+  );
+}
 
 function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return <span className="inline-flex gap-0.5 text-amber-500" role="img" aria-label={`${value.toFixed(1)} out of 5`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={size} fill={n <= Math.round(value) ? 'currentColor' : 'none'} />)}</span>;
@@ -67,7 +111,7 @@ export default function ProductDetail() {
   const [img, setImg] = useState(0); const [color, setColor] = useState(''); const [size, setSize] = useState(''); const [qty, setQty] = useState(1);
   const [chart, setChart] = useState(false); const [unit, setUnit] = useState<Unit>('in'); const sizeChart = useContent('size_chart'); const [msg, setMsg] = useState(''); const [tab, setTab] = useState<string>('overview');
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState(false); const spyLock = useRef(0);
   const [mode, setMode] = useState<'photos' | 'spin' | '3d'>('photos'); const [modelFailed, setModelFailed] = useState(false);
   const failModel = useCallback(() => { setModelFailed(true); setMode('photos'); }, []);
   const spin = p?.spin_images ?? [];
@@ -94,7 +138,7 @@ export default function ProductDetail() {
   // scroll-spy for the sticky section tabs
   useEffect(() => {
     if (!p) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setTab(e.target.id); }), { rootMargin: '-35% 0px -60% 0px' });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && Date.now() > spyLock.current) setTab(e.target.id); }), { rootMargin: '-35% 0px -60% 0px' });
     TABS.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, [p, reviews.length, others.length]);
@@ -135,7 +179,7 @@ export default function ProductDetail() {
     if (go) { nav('/checkout', { state: { buyNow: line } }); return; }
     add(line); setAdded(true); window.setTimeout(() => setAdded(false), 1800);
   };
-  const jump = (id: string) => { const el = document.getElementById(id); if (el) scrollToEl(el); };
+  const jump = (id: string) => { const el = document.getElementById(id); if (el) { spyLock.current = Date.now() + 1000; setTab(id); scrollToEl(el); } }; // the lock keeps the tab bar from flickering through the sections passed on the way
 
   return (
     <div className="container-x py-6 sm:py-10">
@@ -146,14 +190,14 @@ export default function ProductDetail() {
         <div className="flex min-w-0 flex-col-reverse gap-4 lg:flex-row">
           {p.image_urls.length > 1 && (
             <div className="no-scrollbar flex gap-3 overflow-x-auto lg:max-h-[34rem] lg:flex-col lg:overflow-y-auto">
-              {p.image_urls.map((u, i) => <button key={u} onClick={() => setImg(i)} aria-label={`Show image ${i + 1}`} className={`h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${i === img ? 'border-brand-500 shadow-red' : 'border-transparent opacity-70 hover:opacity-100'}`}><img src={imgUrl(u, 200)} alt={`${p.name}, photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" decoding="async" /></button>)}
+              {p.image_urls.map((u, i) => <button key={u} onClick={() => setImg(i)} aria-label={`Show image ${i + 1}`} className={`h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${i === img ? 'border-brand-500 shadow-red' : 'border-transparent opacity-70 hover:opacity-100'}`}><Img src={u} w={200} alt={`${p.name}, photo ${i + 1}`} className="h-full w-full object-cover" /></button>)}
             </div>
           )}
           <div className={`gloss-card relative aspect-[4/5] flex-1 bg-cement-100 ${mode === 'photos' ? 'cursor-zoom-in' : ''}`}
             onMouseMove={(e) => { if (mode !== 'photos') return; const r = e.currentTarget.getBoundingClientRect(); setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }} onMouseLeave={() => setZoom(null)}>
             {mode === 'photos' && <AnimatePresence mode="wait">
               <motion.div key={img} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-                {p.image_urls[img] ? <img src={imgUrl(p.image_urls[img], 1200)} srcSet={imgSrcSet(p.image_urls[img], [640, 960, 1200, 1600])} sizes="(min-width: 1024px) 50vw, 100vw" alt={p.name} className="h-full w-full object-cover transition-transform duration-200" style={zoom ? { transform: 'scale(1.9)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} /> : <ReferenceGallery kind={kind} color={color || 'Red'} colors={[...new Set(variants.map((v) => v.color))]} name={p.name} />}
+                {p.image_urls[img] ? <Img src={p.image_urls[img]} w={1200} widths={[640, 960, 1200, 1600]} sizes="(min-width: 1024px) 50vw, 100vw" eager alt={p.name} className="h-full w-full object-cover transition-transform duration-200" style={zoom ? { transform: 'scale(1.9)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} /> : <ReferenceGallery kind={kind} color={color || 'Red'} colors={[...new Set(variants.map((v) => v.color))]} name={p.name} />}
               </motion.div>
             </AnimatePresence>}
             <Suspense fallback={<div className="skeleton absolute inset-0" />}>
@@ -212,7 +256,7 @@ export default function ProductDetail() {
                       {(['in', 'cm'] as const).map((u) => <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`rounded-full px-3.5 py-1.5 transition-colors ${unit === u ? 'bg-ink text-white' : 'text-ink-600 hover:text-ink'}`}>{u === 'in' ? 'Inches' : 'Centimetres'}</button>)}
                     </div>
                   </div>
-                  {sizeChart && <img src={sizeChart} alt="Size chart" loading="lazy" className="mt-5 w-full rounded-2xl bg-cement-100 object-contain" />}
+                  {sizeChart && <img src={imgUrl(sizeChart, 1400)} alt="Size chart" loading="lazy" decoding="async" className="mt-5 w-full rounded-2xl bg-cement-100 object-contain" />}
                   <div className="mt-5 overflow-x-auto">
                     <table className="w-full min-w-[17rem] border-collapse text-sm tabular-nums">
                       <thead>
@@ -254,11 +298,7 @@ export default function ProductDetail() {
       </div>
 
       {/* sticky section tabs */}
-      <div className="sticky top-[4.4rem] z-30 mt-12 sm:top-20">
-        <div className="glass no-scrollbar flex gap-1 overflow-x-auto rounded-full p-1.5" role="tablist" aria-label="Product sections">
-          {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => jump(id)} className={`relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${tab === id ? 'text-white' : 'text-ink-600 hover:text-ink'}`}>{tab === id && <motion.span layoutId="pdp-tab" className="btn-dark absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}<span className="relative">{label}</span></button>)}
-        </div>
-      </div>
+      <SectionTabs tab={tab} jump={jump} reviewCount={reviews.length} />
 
       <div className="mx-auto mt-4 max-w-4xl space-y-14 sm:space-y-20">
         <section id="overview" className="scroll-mt-32 pt-8"><Reveal><h2 className="h-display text-2xl sm:text-3xl">About this item</h2>
@@ -276,7 +316,7 @@ export default function ProductDetail() {
           <div className="mt-5 grid gap-6 md:grid-cols-[1fr_20rem]">
             <div className="space-y-4">{reviews.length === 0 ? <p className="glass rounded-2xl p-6 text-sm text-ink-500">No reviews yet. Be the first to review this product.</p> : reviews.map((r) => (
               <article key={r.id} className="gloss-card"><div className="relative z-10 p-5"><div className="flex items-center gap-3"><span className="btn-dark grid h-9 w-9 place-items-center rounded-full text-xs font-bold">{r.customer_name.slice(0, 1).toUpperCase()}</span><div><p className="text-sm font-semibold">{r.customer_name}</p>{r.created_at && <p className="text-xs text-ink-400">{dateFmt(r.created_at)}</p>}</div></div>
-                {r.rating && <div className="mt-3"><Stars value={r.rating} size={14} /></div>}{r.title && <h3 className="mt-1 font-display font-semibold">{r.title}</h3>}{r.text && <p className="mt-1 text-sm leading-relaxed text-ink-600">{r.text}</p>}{r.photo_url && <img src={r.photo_url} alt={`Photo shared by ${r.customer_name}`} loading="lazy" className="mt-3 h-28 rounded-xl object-cover" />}</div></article>))}</div>
+                {r.rating && <div className="mt-3"><Stars value={r.rating} size={14} /></div>}{r.title && <h3 className="mt-1 font-display font-semibold">{r.title}</h3>}{r.text && <p className="mt-1 text-sm leading-relaxed text-ink-600">{r.text}</p>}{r.photo_url && <Img src={r.photo_url} w={400} alt={`Photo shared by ${r.customer_name}`} className="mt-3 h-28 rounded-xl object-cover" />}</div></article>))}</div>
             <ReviewForm productId={p.id} onDone={() => undefined} />
           </div></Reveal></section>
       </div>

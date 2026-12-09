@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { callFunction } from '../../lib/api';
@@ -40,7 +41,7 @@ export default function AdminOrders() {
   const list = (rows ?? []).filter((o) => filter === 'all' || o.status === filter);
   return (
     <div><h1 className="h-display text-3xl">Orders</h1>
-      <div className="mt-4 flex flex-wrap gap-2"><select className="field w-52" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter"><option value="all">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select><span role="status" className="self-center text-sm text-brand-600">{msg}</span></div>
+      <div className="mt-4 flex flex-wrap gap-2"><Select className="field w-52" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter"><option value="all">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</Select><span role="status" className="self-center text-sm text-brand-600">{msg}</span></div>
       <div className="mt-5 space-y-3">
         {!rows && <div className="skeleton h-24" />}
         {list.map((o) => (
@@ -57,7 +58,7 @@ export default function AdminOrders() {
                   <p className="mt-2 text-ink-500">Method: {o.payment_method ?? 'razorpay'} · Payment: {o.payments?.[0]?.status ?? '—'} {o.payments?.[0]?.razorpay_payment_id ?? ''}</p>
                   <a className="btn btn-ghost btn-sm mt-3" target="_blank" rel="noreferrer" href={customerWa(o)}>WhatsApp customer</a></div>
                 <div className="space-y-3">
-                  <div><label className="label" htmlFor="adminorders-f1">Status</label><select id="adminorders-f1" className="field" value={o.status} onChange={(e) => update(o.id, { status: e.target.value as OrderStatus })}>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select><p className="mt-1 text-xs text-ink-500">Cancelled or refunded puts the stock back automatically.</p></div>
+                  <div><label className="label" htmlFor="adminorders-f1">Status</label><Select id="adminorders-f1" className="field" value={o.status} onChange={(e) => update(o.id, { status: e.target.value as OrderStatus })}>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</Select><p className="mt-1 text-xs text-ink-500">Cancelled or refunded puts the stock back automatically.</p></div>
                   <div className="grid grid-cols-2 gap-3"><div><label className="label" htmlFor="adminorders-f2">Courier</label><input id="adminorders-f2" className="field" defaultValue={o.courier ?? ''} onBlur={(e) => e.target.value !== (o.courier ?? '') && update(o.id, { courier: e.target.value || null })} /></div>
                     <div><label className="label" htmlFor="adminorders-f3">Tracking no.</label><input id="adminorders-f3" className="field" defaultValue={o.tracking_number ?? ''} onBlur={(e) => e.target.value !== (o.tracking_number ?? '') && update(o.id, { tracking_number: e.target.value || null })} /></div></div>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => email(o.id)}>Email customer this status</button>

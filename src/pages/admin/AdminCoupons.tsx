@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -19,7 +20,7 @@ export default function AdminCoupons() {
       <p className="text-sm text-ink-500">Customers enter a code at checkout. It applies after product discounts and is always re-checked on the server.</p>
       <form onSubmit={add} className="glass mt-5 grid gap-4 rounded-2xl p-5 sm:grid-cols-3">
         <div><label className="label" htmlFor="admincoupons-f1">Code *</label><input id="admincoupons-f1" required minLength={3} maxLength={30} className="field uppercase" value={d.code} onChange={(e) => setD({ ...d, code: e.target.value })} /></div>
-        <div><label className="label" htmlFor="admincoupons-f2">Type</label><select id="admincoupons-f2" className="field" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value })}><option value="percent">Percent off</option><option value="flat">Flat ₹ off</option></select></div>
+        <div><label className="label" htmlFor="admincoupons-f2">Type</label><Select id="admincoupons-f2" className="field" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value })}><option value="percent">Percent off</option><option value="flat">Flat ₹ off</option></Select></div>
         <div><label className="label" htmlFor="coupon-value">Value * {d.kind === 'percent' ? '(1–90 %)' : '(₹)'}</label><input id="coupon-value" required type="number" min={1} max={d.kind === 'percent' ? 90 : undefined} step="0.5" className="field" value={d.value} onChange={(e) => setD({ ...d, value: e.target.value })} /></div>
         <div><label className="label" htmlFor="admincoupons-f3">Minimum order (₹)</label><input id="admincoupons-f3" type="number" min={0} className="field" value={d.min_order} onChange={(e) => setD({ ...d, min_order: e.target.value })} /></div>
         <div><label className="label" htmlFor="admincoupons-f4">Max uses (blank = unlimited)</label><input id="admincoupons-f4" type="number" min={1} className="field" value={d.max_uses} onChange={(e) => setD({ ...d, max_uses: e.target.value })} /></div>

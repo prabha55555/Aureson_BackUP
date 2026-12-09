@@ -8,7 +8,7 @@ import { FEATURES } from '../lib/config';
 import WishlistButton from './Wishlist';
 import { ModelViewer } from './ProductViewer';
 import { effectivePercent } from '../../shared/pricing';
-import { imgSrcSet, imgUrl } from '../../shared/media';
+import Img from './Img';
 import { displayPrice, isNew } from '../lib/shopFilter';
 
 /**
@@ -73,7 +73,7 @@ export default function ProductCard({ p }: { p: Product }) {
   // when the 3D viewer leaves the screen, the photo (or flat placeholder) comes back until it is ready again
   useEffect(() => { if (!live) setModelReady(false); }, [live]);
   const photo = hasPhoto ? (
-    <img src={imgUrl(p.image_urls[0], 640)} srcSet={imgSrcSet(p.image_urls[0], [360, 640, 960])} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+    <Img src={p.image_urls[0]} w={640} widths={[360, 640, 960]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" alt={p.name} className="h-full w-full object-cover" />
   ) : (
     <div className="grid h-full place-items-center p-6"><ProductArt kind={kind} color={colors[0] || 'Red'} label={p.name} /></div>
   );

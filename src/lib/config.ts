@@ -1,7 +1,7 @@
 export const SITE = {
   name: 'Aureson Apparels',
   tagline: 'Be sportive',
-  since: 2022,
+  since: 2016,
   location: 'Tiruppur, Tamil Nadu, India',
   email: 'sales@auresonapparels.com',
   phoneDisplay: '+91 88709 72097',

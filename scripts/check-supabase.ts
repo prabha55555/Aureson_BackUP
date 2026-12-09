@@ -38,6 +38,7 @@ async function main() {
     ['001 tables, payments and profiles', 'payments', 'razorpay_order_id'], ['004 categories seeded', 'categories', 'slug'],
     ['006 coupons, banners, site content', 'coupons', 'code'], ['007 invoices, stock holds, newsletter', 'stock_reservations', 'id'],
     ['008 360 / 3D product media', 'products', 'model_url'], ['010 refunds and hardening', 'payment_refunds', 'refund_id'],
+    ['014 garment information pages', 'garment_info', 'category_id'],
   ];
   for (const [label, table, col] of probes) { const q = await db.from(table).select(col).limit(1); line(!q.error, `Migration ${label}`, q.error ? NEEDS_SQL : ''); }
   const exp = await db.from('orders').select('id').eq('status', 'expired').limit(1);

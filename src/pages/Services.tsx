@@ -3,6 +3,7 @@ import { ArrowRight, Check, Layers, MessageCircle, Printer, Scissors, Shirt, Tru
 import { PageHero } from '../components/ui';
 import { CountUp, Item, Reveal, Stagger } from '../components/motion';
 import { SITE, waLink } from '../lib/config';
+import GarmentInfo from '../components/GarmentInfo';
 
 const SERVICES = [
   {
@@ -91,7 +92,7 @@ export default function Services() {
         <Reveal>
           <div className="glass grid grid-cols-2 gap-6 rounded-3xl p-6 sm:grid-cols-4 sm:p-8">
             <div>
-              <p className="font-display text-3xl font-extrabold">2022</p>
+              <p className="font-display text-3xl font-extrabold">2016</p>
               <p className="mt-1 text-sm text-ink-500">Established</p>
             </div>
             <div>
@@ -128,6 +129,9 @@ export default function Services() {
           ))}
         </Stagger>
       </section>
+
+      {/* the garment picked in "Shop by garment" on the home page (/services?garment=...); nothing is shown without one */}
+      <GarmentInfo />
 
       <section className="container-x pb-20" aria-label="Bulk orders">
         <Reveal>

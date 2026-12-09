@@ -94,7 +94,7 @@ export const FIELDS: Field[] = [
   { key: 'contact_instagram', group: 'Brand & contact', type: 'text', label: 'Instagram handle (no @)', default: 'aureson_apparels' },
   { key: 'contact_indiamart', group: 'Brand & contact', type: 'text', label: 'IndiaMART link (optional)', default: '' },
   { key: 'contact_address', group: 'Brand & contact', type: 'text', label: 'Address', default: 'Tiruppur, Tamil Nadu, India' },
-  { key: 'footer_blurb', group: 'Brand & contact', type: 'textarea', label: 'Footer description', default: "Quality knitted garments from Tiruppur, India's knitwear capital. Custom, bulk and ready-stock apparel since 2022." },
+  { key: 'footer_blurb', group: 'Brand & contact', type: 'textarea', label: 'Footer description', default: "Quality knitted garments from Tiruppur, India's knitwear capital. Custom, bulk and ready-stock apparel since 2016." },
   // Home
   { key: 'hero_title', group: 'Home', type: 'text', label: 'Hero headline (keep under 36 characters)', default: 'Made in Tiruppur. Printed your way.' },
   { key: 'hero_sub', group: 'Home', type: 'textarea', label: 'Hero sentence', default: 'Custom and bulk T-shirts, gym wear and hoodies, cut and stitched in the knitwear capital of India.' },

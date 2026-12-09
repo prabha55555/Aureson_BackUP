@@ -39,6 +39,9 @@ exp_cols(tbl, col) as (values
     ('reviews','user_id'), ('reviews','title'), ('site_settings','key'), ('site_settings','value'),
     ('site_settings','updated_at'), ('site_content','key'), ('site_content','value'), ('site_content','updated_at'),
     ('banners','id'), ('banners','desktop_url'), ('banners','mobile_url'), ('banners','alt'),
+    ('garment_info','id'), ('garment_info','category_id'), ('garment_info','headline'), ('garment_info','intro'), ('garment_info','images'),
+    ('garment_info','price_from'), ('garment_info','specs'), ('garment_info','benefits'), ('garment_info','features'),
+    ('garment_info','customisation'), ('garment_info','use_cases'), ('garment_info','is_active'),
     ('banners','sort_order'), ('banners','is_active'), ('banners','created_at'), ('site_videos','id'),
     ('site_videos','video_url'), ('site_videos','poster_url'), ('site_videos','title'), ('site_videos','sort_order'),
     ('site_videos','is_active'), ('site_videos','created_at'), ('coupons','id'), ('coupons','code'),
@@ -83,6 +86,7 @@ exp_pol(pol, tbl) as (values
     ('content_read','site_content'), ('content_admin_all','site_content'),
     ('banners_read','banners'), ('banners_admin_all','banners'),
     ('videos_read','site_videos'), ('videos_admin_all','site_videos'),
+    ('garment_info_read','garment_info'), ('garment_info_admin_all','garment_info'),
     ('coupons_admin_all','coupons'), ('reviews_insert_own','reviews'),
     ('site_media_admin_write','storage.objects'), ('wishlist_own_select','wishlists'),
     ('wishlist_own_insert','wishlists'), ('wishlist_own_delete','wishlists'),
@@ -93,7 +97,7 @@ exp_pol(pol, tbl) as (values
 exp_rls(tbl) as (values
     ('profiles'), ('categories'), ('products'), ('product_variants'), ('inventory_movements'), ('orders'),
     ('order_items'), ('payments'), ('webhook_events'), ('enquiries'), ('reviews'), ('site_settings'),
-    ('site_content'), ('banners'), ('site_videos'), ('coupons'), ('stock_reservations'), ('wishlists'),
+    ('site_content'), ('banners'), ('site_videos'), ('garment_info'), ('coupons'), ('stock_reservations'), ('wishlists'),
     ('subscribers'), ('newsletter_campaigns'), ('app_migrations'), ('payment_refunds')
 ),
 exp_enum(typ, val) as (values

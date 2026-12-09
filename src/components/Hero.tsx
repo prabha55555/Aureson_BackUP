@@ -55,7 +55,7 @@ export default function Hero() {
       <span aria-hidden className="hero5-slash hero5-slash-b" />
       <div className={`hero5-people${upload ? ' is-upload' : ''}`}>
         <span aria-hidden className="hero5-shadow" />
-        <motion.img initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.15, ease: EASE }} src={imgUrl(models, 1100)} alt="Models wearing black Aureson Apparels sportswear" fetchPriority="high" decoding="async" className="hero5-models" />
+        <motion.img initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.15, ease: EASE }} src={imgUrl(models, 1100)} alt="Models wearing black Aureson Apparels sportswear" {...{ fetchpriority: 'high' }} decoding="async" className="hero5-models" />
       </div>
       <div className="container-x hero5-copy">
         <div className="max-w-xl lg:max-w-[34rem]">

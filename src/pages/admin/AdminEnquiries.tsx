@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Enquiry } from '../../lib/types';
@@ -14,7 +15,7 @@ export default function AdminEnquiries() {
   const list = (rows ?? []).filter((r) => type === 'all' || r.type === type);
   return (
     <div><h1 className="h-display text-3xl">Enquiries</h1>
-      <select className="field mt-4 w-52" value={type} onChange={(e) => setType(e.target.value)} aria-label="Type"><option value="all">All types</option><option value="custom">Custom</option><option value="bulk">Bulk</option><option value="contact">Contact</option></select>
+      <Select className="field mt-4 w-52" value={type} onChange={(e) => setType(e.target.value)} aria-label="Type"><option value="all">All types</option><option value="custom">Custom</option><option value="bulk">Bulk</option><option value="contact">Contact</option></Select>
       <div className="mt-5 space-y-3">{!rows && <div className="skeleton h-24" />}
         {list.map((r) => (
           <div key={r.id} className="glass rounded-2xl p-4">
@@ -25,7 +26,7 @@ export default function AdminEnquiries() {
                 <dl className="mt-2 grid grid-cols-2 gap-1">{Object.entries(r.details).map(([k, v]) => <div key={k}><dt className="text-xs uppercase text-ink-400">{k}</dt><dd>{String(v)}</dd></div>)}</dl>
                 {r.message && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-cement-50/70 p-3">{r.message}</p>}
                 {r.file_paths.map((p, i) => <button key={p} className="btn btn-ghost btn-sm mr-2 mt-3" onClick={() => file(p)}>Open file {i + 1}</button>)}</div>
-              <div className="space-y-3"><div><label className="label" htmlFor="adminenquiries-f1">Status</label><select id="adminenquiries-f1" className="field" value={r.status} onChange={(e) => patch(r.id, { status: e.target.value as Enquiry['status'] })}>{ST.map((s) => <option key={s}>{s}</option>)}</select></div>
+              <div className="space-y-3"><div><label className="label" htmlFor="adminenquiries-f1">Status</label><Select id="adminenquiries-f1" className="field" value={r.status} onChange={(e) => patch(r.id, { status: e.target.value as Enquiry['status'] })}>{ST.map((s) => <option key={s}>{s}</option>)}</Select></div>
                 <div><label className="label" htmlFor="adminenquiries-f2">Internal note</label><textarea id="adminenquiries-f2" className="field" rows={3} defaultValue={r.admin_note ?? ''} onBlur={(e) => e.target.value !== (r.admin_note ?? '') && patch(r.id, { admin_note: e.target.value || null })} /></div></div>
             </div>}
           </div>))}

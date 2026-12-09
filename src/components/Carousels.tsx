@@ -1,52 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Play, Star, Volume2, VolumeX } from 'lucide-react';
-import { fetchBanners, fetchReviews, fetchVideos } from '../lib/api';
-import type { Banner, Product, Review, SiteVideo } from '../lib/types';
+import { fetchReviews, fetchVideos } from '../lib/api';
+import type { Product, Review, SiteVideo } from '../lib/types';
 import { useContent } from '../lib/content';
 import { imgUrl, videoPoster, videoUrl } from '../../shared/media';
 import { Reveal } from './motion';
 import ProductCard from './ProductCard';
-import BannerArt from './BannerArt';
-
-/* ---------------- Banner: 21:9 on desktop/tablet, 9:16 on phones. Images only; the whole banner links to /shop ---------------- */
-export function BannerCarousel() {
-  const [banners, setBanners] = useState<Banner[] | null>(null);
-  const [i, setI] = useState(0); const [paused, setPaused] = useState(false);
-  const reduce = useReducedMotion(); const touchX = useRef<number | null>(null);
-  useEffect(() => { fetchBanners().then(setBanners).catch(() => setBanners([])); }, []);
-  const n = banners?.length ?? 0;
-  useEffect(() => { if (n < 2 || paused || reduce) return; const t = setInterval(() => setI((x) => (x + 1) % n), 5500); return () => clearInterval(t); }, [n, paused, reduce]);
-  const go = (d: number) => setI((x) => (x + d + n) % n);
-  const b = banners?.[i % Math.max(n, 1)];
-  return (
-    <section className="container-x" aria-label="Featured banners">
-      <div className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-        onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => { if (touchX.current === null || n < 2) return; const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); touchX.current = null; }}>
-        <Link to="/shop" aria-label="Shop the wears" className="group relative block aspect-[9/16] overflow-hidden rounded-[1.75rem] bg-moon-200 shadow-lift sm:aspect-[21/9] sm:rounded-[2.25rem]">
-          {banners === null ? <div className="skeleton absolute inset-0 !rounded-none" /> : n === 0 ? (
-            <div className="absolute inset-0 bg-cement-200"><BannerArt /></div>
-          ) : (
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.picture key={b!.id} className="absolute inset-0 block" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}>
-                <source media="(min-width: 640px)" srcSet={imgUrl(b!.desktop_url || b!.mobile_url, 1800)} />
-                <img src={imgUrl(b!.mobile_url || b!.desktop_url, 900)} alt={b!.alt || 'Aureson Apparels banner'} className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : 'auto'} />
-              </motion.picture>
-            </AnimatePresence>
-          )}
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/10 to-transparent" />
-        </Link>
-        {n > 1 && (<>
-          <button onClick={() => go(-1)} aria-label="Previous banner" className="btn btn-ghost btn-sm absolute left-3 top-1/2 hidden -translate-y-1/2 !px-3 sm:inline-flex"><ChevronLeft size={18} /></button>
-          <button onClick={() => go(1)} aria-label="Next banner" className="btn btn-ghost btn-sm absolute right-3 top-1/2 hidden -translate-y-1/2 !px-3 sm:inline-flex"><ChevronRight size={18} /></button>
-          <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">{banners!.map((x, k) => <button key={x.id} onClick={() => setI(k)} aria-label={`Banner ${k + 1}`} aria-current={k === i} className={`h-2 rounded-full transition-[width,background-color] duration-500 ${k === i ? 'w-8 bg-brand-500' : 'w-2 bg-cement-50/80'}`} />)}</div>
-        </>)}
-      </div>
-    </section>
-  );
-}
 
 /* ---------------- "Wear the Comfort" + horizontal ad-video carousel (auto + swipe) ---------------- */
 /** True when the visitor asked the browser to save data (or is on a very slow link): then videos wait for a tap instead of downloading by themselves. */

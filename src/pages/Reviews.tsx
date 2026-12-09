@@ -1,3 +1,5 @@
+import Img from '../components/Img';
+import { videoUrl } from '../../shared/media';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Play, Star } from 'lucide-react';
@@ -11,9 +13,9 @@ function Card({ r }: { r: Review }) {
   return (
     <article className="gloss-card flex h-full w-[85%] shrink-0 snap-center flex-col sm:w-[48%] lg:w-[32%]">
       <div className="relative z-10 aspect-video bg-ink">
-        {r.video_url && play ? <video src={r.video_url} controls autoPlay playsInline className="h-full w-full object-cover" /> : (
+        {r.video_url && play ? <video src={videoUrl(r.video_url)} controls autoPlay playsInline className="h-full w-full object-cover" /> : (
           <>
-            {r.photo_url ? <img src={r.photo_url} alt={`${r.customer_name}`} loading="lazy" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-lilac-200" />}
+            {r.photo_url ? <Img src={r.photo_url} w={640} widths={[360, 640, 960]} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 85vw" alt={`${r.customer_name}`} className="h-full w-full object-cover" /> : <div className="h-full w-full bg-lilac-200" />}
             {r.video_url && <button onClick={() => setPlay(true)} aria-label={`Play review from ${r.customer_name}`} className="absolute inset-0 grid place-items-center bg-ink/25 transition hover:bg-ink/10"><span className="btn-primary grid h-14 w-14 place-items-center rounded-full"><Play size={22} fill="currentColor" /></span></button>}
           </>
         )}

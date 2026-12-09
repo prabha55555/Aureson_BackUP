@@ -13,7 +13,8 @@
     "check:env": "tsx scripts/check-env.ts",
     "bundle:sql": "tsx scripts/bundle-sql.ts",
     "check:supabase": "tsx scripts/check-supabase.ts",
-    "seed:samples": "tsx scripts/seed-samples.ts"
+    "seed:samples": "tsx scripts/seed-samples.ts",
+    "migrate:media": "tsx scripts/migrate-media.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

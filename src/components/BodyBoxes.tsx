@@ -1,4 +1,4 @@
-import { imgUrl } from '../../shared/media';
+import Img from './Img';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useContent } from '../lib/content';
@@ -28,7 +28,7 @@ export default function BodyBoxes() {
               <Tilt max={4}>
                 <Link to={b.to} className="gloss-card group block aspect-[4/3] sm:aspect-[16/11]">
                   <div className="zoom-wrap absolute inset-0 bg-mint-100">
-                    {b.img ? <img src={imgUrl(b.img, 1000)} alt={b.title} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="grid h-full grid-rows-[minmax(0,1fr)] place-items-center p-[6%] pb-[32%] sm:pb-[23%]"><div className="h-full w-full">{b.art}</div></div>}
+                    {b.img ? <Img src={b.img} w={1000} widths={[600, 1000, 1400]} sizes="(min-width: 768px) 50vw, 100vw" alt={b.title} className="h-full w-full object-cover" /> : <div className="grid h-full grid-rows-[minmax(0,1fr)] place-items-center p-[6%] pb-[32%] sm:pb-[23%]"><div className="h-full w-full">{b.art}</div></div>}
                   </div>
                   <span className="glare" aria-hidden />
                   <div className="absolute inset-x-3 bottom-3 z-10 flex items-end justify-between gap-4 rounded-2xl bg-white/90 p-4 text-ink sm:inset-x-5 sm:bottom-5 sm:p-6">

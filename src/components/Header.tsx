@@ -54,6 +54,7 @@ export default function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setOpen(false); setMenu(false); }, [loc.pathname]);
+  useEffect(() => { document.body.classList.toggle('hdr-hidden', hidden); return () => document.body.classList.remove('hdr-hidden'); }, [hidden]); // lets sticky bars on a page (product tabs) move up while the header is away
   useEffect(() => { const on = () => setScrolled(window.scrollY > 12); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   useEffect(() => { lockScroll(open); return () => lockScroll(false); }, [open]);
   useEffect(() => {
