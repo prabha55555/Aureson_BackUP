@@ -24,6 +24,11 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <!-- Repeat visits to the home page: the app remembers the first banner's picture (BannerCarousel) and it is asked for here,
+         before the app has loaded, so it is already on its way when the slider appears. Nothing happens on a first visit. -->
+    <script>try{if(location.pathname==='/'){var b=JSON.parse(localStorage.getItem('aureson:banner-preload:v1')||'null');if(Array.isArray(b))b.forEach(function(x){if(!x||!x.href)return;var l=document.createElement('link');l.rel='preload';l.as='image';if(x.media)l.media=x.media;l.href=x.href;if(x.srcset){l.setAttribute('imagesrcset',x.srcset);l.setAttribute('imagesizes',x.sizes||'100vw')}document.head.appendChild(l)})}}catch(e){}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Exo+2:ital,wght@0,500..800;1,500..900&display=swap" rel="stylesheet" />

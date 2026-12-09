@@ -14,6 +14,7 @@ import AdminContent from './AdminContent';
 import AdminBanners from './AdminBanners';
 import AdminVideos from './AdminVideos';
 import AdminCategories from './AdminCategories';
+import AdminGarments from './AdminGarments';
 import AdminCoupons from './AdminCoupons';
 import AdminStaff from './AdminStaff';
 import AdminCustomers from './AdminCustomers';
@@ -21,7 +22,7 @@ import AdminSubscribers from './AdminSubscribers';
 import AdminManualOrder from './AdminManualOrder';
 import AdminStatus from './AdminStatus';
 
-const LINKS = [['/admin', 'Overview', true], ['/admin/products', 'Products', false], ['/admin/categories', 'Categories', false], ['/admin/coupons', 'Offers & coupons', false], ['/admin/content', 'Site content', false], ['/admin/banners', 'Banners', false], ['/admin/videos', 'Videos', false], ['/admin/orders', 'Orders', false], ['/admin/new-order', 'New manual order', false], ['/admin/enquiries', 'Enquiries', false], ['/admin/reviews', 'Reviews', false], ['/admin/subscribers', 'Newsletter', false], ['/admin/customers', 'Customers', false], ['/admin/staff', 'Staff', false], ['/admin/settings', 'Settings', false], ['/admin/status', 'System status', false]] as const;
+const LINKS = [['/admin', 'Overview', true], ['/admin/products', 'Products', false], ['/admin/categories', 'Categories', false], ['/admin/garments', 'Garment pages', false], ['/admin/coupons', 'Offers & coupons', false], ['/admin/content', 'Site content', false], ['/admin/banners', 'Banners', false], ['/admin/videos', 'Videos', false], ['/admin/orders', 'Orders', false], ['/admin/new-order', 'New manual order', false], ['/admin/enquiries', 'Enquiries', false], ['/admin/reviews', 'Reviews', false], ['/admin/subscribers', 'Newsletter', false], ['/admin/customers', 'Customers', false], ['/admin/staff', 'Staff', false], ['/admin/settings', 'Settings', false], ['/admin/status', 'System status', false]] as const;
 
 export default function AdminLayout() {
   const [open, setOpen] = useState(false);
@@ -50,6 +51,7 @@ export default function AdminLayout() {
           <Route path="enquiries" element={<AdminEnquiries />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="categories" element={<AdminCategories />} />
+          <Route path="garments" element={<AdminGarments />} />
           <Route path="coupons" element={<AdminCoupons />} />
           <Route path="content" element={<AdminContent />} />
           <Route path="banners" element={<AdminBanners />} />

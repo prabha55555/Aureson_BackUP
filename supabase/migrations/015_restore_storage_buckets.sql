@@ -1,4 +1,4 @@
--- 014: recreate the five storage buckets and their rules.
+-- 015: recreate the five storage buckets and their rules.
 -- Run this in the Supabase SQL Editor if the buckets were deleted (the site then shows "Bucket not found" for uploads of customer
 -- designs, review photos and 3D models). Safe to run more than once: it only creates what is missing and resets the rules.
 -- It brings back the buckets, NOT the files that were inside them (deleted files cannot be restored).

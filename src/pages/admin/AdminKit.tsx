@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Upload } from 'lucide-react';
 import { cloudinaryOn, inspectVideo, uploadPublic } from '../../lib/upload';
+import { imgUrl } from '../../../shared/media';
 
 /** Image / video picker: upload to the public site-media bucket or paste a URL. */
 export function MediaField({ label, value, onChange, accept = 'image/*', hint }: { label: string; value: string; onChange: (url: string) => void; accept?: string; hint?: string }) {
@@ -22,7 +23,7 @@ export function MediaField({ label, value, onChange, accept = 'image/*', hint }:
     <div>
       <label className="label">{label}</label>
       <div className="flex flex-wrap items-center gap-3">
-        {value && (isVideo ? <video src={value} className="h-16 rounded-lg" muted /> : <img src={value} alt="" className="h-16 max-w-40 rounded-lg bg-cement-100 object-contain" />)}
+        {value && (isVideo ? <video src={value} className="h-16 rounded-lg" muted /> : <img src={imgUrl(value, 240)} alt="" className="h-16 max-w-40 rounded-lg bg-cement-100 object-contain" />)}
         <label className="btn btn-ghost btn-sm cursor-pointer"><Upload size={14} /> {busy ? 'Uploading…' : 'Upload'}<input type="file" accept={accept} className="sr-only" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
         {value && <button type="button" className="text-xs font-semibold text-brand-600" onClick={() => onChange('')}>Remove</button>}
       </div>

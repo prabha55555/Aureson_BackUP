@@ -1,3 +1,4 @@
+import Select from '../../components/Select';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Plus, Trash2, X } from 'lucide-react';
@@ -5,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import type { Category, Product, Variant } from '../../lib/types';
 import { inr, slugify } from '../../lib/format';
 import { uploadPublic } from '../../lib/upload';
+import { imgUrl } from '../../../shared/media';
 
 type VarRow = Partial<Variant> & { size: string; color: string; stock: number; _key: string };
 interface Draft { id?: string; name: string; slug: string; description: string; category_id: string; fabric: string; gsm: string; sleeve: string; price: string; mrp: string; weight_grams: string; min_order_qty: string; made_to_order: boolean; is_active: boolean; is_featured: boolean; image_urls: string[]; spin_images: string[]; model_url: string; variants: VarRow[];
@@ -86,7 +88,7 @@ export default function AdminProducts() {
       <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm"><thead className="text-xs uppercase tracking-wider text-ink-500"><tr><th className="p-3">Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th /></tr></thead>
         <tbody>{!rows ? <tr><td colSpan={6}><div className="skeleton h-16" /></td></tr> : rows.map((p) => (
           <tr key={p.id} className="border-t border-ink/5">
-            <td className="p-3"><div className="flex items-center gap-3">{p.image_urls[0] ? <img src={p.image_urls[0]} alt="" className="h-12 w-10 rounded-lg object-cover" /> : <div className="h-12 w-10 rounded-lg bg-pearl-200" />}<span className="font-semibold">{p.name}</span></div></td>
+            <td className="p-3"><div className="flex items-center gap-3">{p.image_urls[0] ? <img src={imgUrl(p.image_urls[0], 120)} alt="" loading="lazy" className="h-12 w-10 rounded-lg object-cover" /> : <div className="h-12 w-10 rounded-lg bg-pearl-200" />}<span className="font-semibold">{p.name}</span></div></td>
             <td>{p.categories?.name ?? '—'}</td><td>{inr(p.price)}</td><td>{p.made_to_order ? 'Made to order' : (p.product_variants ?? []).reduce((s, v) => s + v.stock, 0)}</td>
             <td><span className={`chip ${p.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-ink/10'}`}>{p.is_active ? 'Active' : 'Hidden'}</span></td>
             <td className="space-x-2 whitespace-nowrap text-right"><button className="btn btn-ghost btn-sm" onClick={() => edit(p)}>Edit</button><button className="btn btn-dark btn-sm !px-3" onClick={() => del(p)} aria-label={`Delete ${p.name}`}><Trash2 size={14} /></button></td></tr>))}</tbody></table></div>
@@ -99,7 +101,7 @@ export default function AdminProducts() {
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2"><label className="label" htmlFor="adminproducts-f1">Name *</label><input id="adminproducts-f1" required className="field" value={d.name} onChange={(e) => set('name', e.target.value)} /></div>
                 <div><label className="label" htmlFor="adminproducts-f2">URL slug</label><input id="adminproducts-f2" className="field" placeholder={slugify(d.name)} value={d.slug} onChange={(e) => set('slug', e.target.value)} /></div>
-                <div><label className="label" htmlFor="adminproducts-f3">Category</label><select id="adminproducts-f3" className="field" value={d.category_id} onChange={(e) => set('category_id', e.target.value)}><option value="">—</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+                <div><label className="label" htmlFor="adminproducts-f3">Category</label><Select id="adminproducts-f3" className="field" value={d.category_id} onChange={(e) => set('category_id', e.target.value)}><option value="">—</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></div>
                 <div className="sm:col-span-2"><label className="label" htmlFor="adminproducts-f4">Short description (cards & search)</label><textarea id="adminproducts-f4" rows={3} className="field" value={d.description} onChange={(e) => set('description', e.target.value)} /></div>
                 <div className="sm:col-span-2"><label className="label" htmlFor="adminproducts-f5">Full description (product page, "About this item")</label><textarea id="adminproducts-f5" rows={5} className="field" value={d.long_description} onChange={(e) => set('long_description', e.target.value)} /></div>
                 <div className="sm:col-span-2"><label className="label" htmlFor="adminproducts-f6">Highlights (one per line)</label><textarea id="adminproducts-f6" rows={3} className="field" value={d.highlights} onChange={(e) => set('highlights', e.target.value)} /></div>
@@ -126,7 +128,7 @@ export default function AdminProducts() {
                 </div>
                 <div className="sm:col-span-2"><label className="label" htmlFor="adminproducts-f21">Images (JPG/PNG/WebP, ≤5 MB)</label>
                   <input id="adminproducts-f21" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="field" onChange={(e) => upload(e.target.files)} />
-                  <div className="mt-3 flex flex-wrap gap-3">{d.image_urls.map((u, i) => <div key={u} className="relative"><img src={u} alt="" className="h-20 w-16 rounded-xl object-cover" /><button type="button" aria-label="Remove image" onClick={() => set('image_urls', d.image_urls.filter((_, n) => n !== i))} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-ink text-white"><X size={12} /></button></div>)}</div></div>
+                  <div className="mt-3 flex flex-wrap gap-3">{d.image_urls.map((u, i) => <div key={u} className="relative"><img src={imgUrl(u, 160)} alt="" className="h-20 w-16 rounded-xl object-cover" /><button type="button" aria-label="Remove image" onClick={() => set('image_urls', d.image_urls.filter((_, n) => n !== i))} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-ink text-white"><X size={12} /></button></div>)}</div></div>
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div><label className="label">360° view photos (optional)</label><p className="mb-2 text-xs text-ink-500">12 to 36 photos of the same product turned a few degrees each time, same framing. Select them all; they are ordered by file name.</p>

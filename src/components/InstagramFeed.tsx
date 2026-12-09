@@ -1,3 +1,5 @@
+import Img from './Img';
+import { imgUrl, videoUrl } from '../../shared/media';
 import { useEffect, useState } from 'react';
 import { Instagram, Play } from 'lucide-react';
 import { Reveal, Stagger, Item } from './motion';
@@ -30,8 +32,8 @@ export default function InstagramFeed() {
             <Item key={i}>
               <a href={p.link || profile} target="_blank" rel="noopener noreferrer" className="zoom-wrap group relative block aspect-square overflow-hidden rounded-2xl bg-pearl-100 shadow-gloss" aria-label={`${p.video ? 'Instagram video' : 'Instagram post'} ${i + 1}, opens on Instagram`}>
                 {p.video
-                  ? <video src={p.video} poster={p.image} muted loop playsInline autoPlay preload="metadata" className="h-full w-full object-cover" />
-                  : <img src={p.image} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                  ? <video src={videoUrl(p.video)} poster={imgUrl(p.image, 480)} muted loop playsInline autoPlay preload="metadata" className="h-full w-full object-cover" />
+                  : <Img src={p.image} w={480} widths={[240, 480, 720]} sizes="(min-width: 640px) 25vw, 50vw" alt="" className="h-full w-full object-cover" />}
                 {p.video && <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-ink/60 text-white"><Play size={13} fill="currentColor" /></span>}
                 <span className="absolute inset-0 grid place-items-center bg-ink/0 text-white opacity-0 transition duration-300 group-hover:bg-ink/40 group-hover:opacity-100"><Instagram size={28} /></span>
               </a>

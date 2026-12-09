@@ -14,7 +14,8 @@
     "bundle:sql": "tsx scripts/bundle-sql.ts",
     "check:supabase": "tsx scripts/check-supabase.ts",
     "seed:samples": "tsx scripts/seed-samples.ts",
-    "migrate:media": "tsx scripts/migrate-media-to-cloudinary.ts"
+    "migrate:media": "tsx scripts/migrate-media.ts",
+    "migrate:media:simple": "tsx scripts/migrate-media-to-cloudinary.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

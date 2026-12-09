@@ -1,3 +1,5 @@
+import Select from '../../components/Select';
+import { imgUrl } from '../../../shared/media';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Review } from '../../lib/types';
@@ -26,8 +28,8 @@ export default function AdminReviews() {
     <div><h1 className="h-display text-3xl">Reviews</h1><p className="text-sm text-ink-500">Only add reviews, photos and videos you have permission to publish.</p>
       <form onSubmit={add} className="glass mt-5 grid gap-3 rounded-2xl p-5 sm:grid-cols-2">
         <div><label className="label" htmlFor="adminreviews-f1">Customer name *</label><input id="adminreviews-f1" name="name" required className="field" /></div>
-        <div><label className="label" htmlFor="adminreviews-f2">Rating</label><select id="adminreviews-f2" name="rating" className="field" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}</select></div>
-        <div><label className="label" htmlFor="adminreviews-f3">Show on product (optional)</label><select id="adminreviews-f3" name="product" className="field"><option value="">General (home / reviews page)</option>{prods.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+        <div><label className="label" htmlFor="adminreviews-f2">Rating</label><Select id="adminreviews-f2" name="rating" className="field" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}</Select></div>
+        <div><label className="label" htmlFor="adminreviews-f3">Show on product (optional)</label><Select id="adminreviews-f3" name="product" className="field"><option value="">General (home / reviews page)</option>{prods.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></div>
         <div><label className="label" htmlFor="adminreviews-f4">Headline (optional)</label><input id="adminreviews-f4" name="title" maxLength={80} className="field" /></div>
         <div className="sm:col-span-2"><label className="label" htmlFor="adminreviews-f5">Testimonial</label><textarea id="adminreviews-f5" name="text" rows={2} className="field" /></div>
         <div><label className="label" htmlFor="adminreviews-f6">Photo / thumbnail</label><input id="adminreviews-f6" name="photo" type="file" accept="image/*" className="field" /></div>
@@ -37,7 +39,7 @@ export default function AdminReviews() {
       </form>
       <div className="mt-6 space-y-3">{rows?.map((r) => (
         <div key={r.id} className="glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
-          <div className="flex items-center gap-3">{r.photo_url && <img src={r.photo_url} alt="" className="h-12 w-16 rounded-lg object-cover" />}<div><strong>{r.customer_name}</strong>{!r.is_approved && <span className="chip ml-2 bg-amber-100 text-amber-800">Pending</span>}<p className="line-clamp-1 text-sm text-ink-500">{r.text}</p></div></div>
+          <div className="flex items-center gap-3">{r.photo_url && <img src={imgUrl(r.photo_url, 120)} alt="" className="h-12 w-16 rounded-lg object-cover" />}<div><strong>{r.customer_name}</strong>{!r.is_approved && <span className="chip ml-2 bg-amber-100 text-amber-800">Pending</span>}<p className="line-clamp-1 text-sm text-ink-500">{r.text}</p></div></div>
           <div className="flex gap-2"><button className="btn btn-ghost btn-sm" onClick={async () => { await supabase.from('reviews').update({ is_approved: !r.is_approved }).eq('id', r.id); load(); }}>{r.is_approved ? 'Unpublish' : 'Publish'}</button>
             <button className="btn btn-dark btn-sm" onClick={async () => { if (confirm('Delete this review?')) { await supabase.from('reviews').delete().eq('id', r.id); load(); } }}>Delete</button></div>
         </div>))}</div>

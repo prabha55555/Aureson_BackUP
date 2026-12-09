@@ -6,5 +6,5 @@ dist
 .vercel
 *.log
 .DS_Store
-
 media-migration-map.json
+.media-migration

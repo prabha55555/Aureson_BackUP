@@ -1,6 +1,7 @@
 import type { Handler } from './types.js';
 import { adminClient, env, fetchT, json, requireUser, rzpAuthHeader } from './_lib.js';
 import { buildQuote, QuoteError } from './_pricing.js';
+import { pincodeStateConflict } from '../shared/delivery.js';
 
 interface InAddress { name: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string }
 const clean = (s: unknown, max: number) => (typeof s === 'string' ? s.trim().slice(0, max) : '');
@@ -22,6 +23,10 @@ export const handler: Handler = async (event) => {
     if (!address.name || !address.line1 || !address.city) return json(400, { error: 'Please complete the address.' });
     if (!/^\d{10,13}$/.test(address.phone.replace('+', ''))) return json(400, { error: 'Enter a valid phone number.' });
     if (!/^\d{6}$/.test(address.pincode)) return json(400, { error: 'Enter a valid 6-digit pincode.' });
+    // Shipping is priced from the state, and buildQuote adds none when the state is blank. So the state is required here, and a pincode
+    // that cannot belong to the chosen state (Tamil Nadu or not is what changes the price) is refused instead of quietly mis-priced.
+    if (!address.state) return json(400, { error: 'Please choose your state.' });
+    if (pincodeStateConflict(address.pincode, address.state)) return json(400, { error: 'Your pincode and state do not match. Please check them.' });
 
     // Prices, discounts, coupon and shipping are ALL computed here from the database.
     const q = await buildQuote(db, body.items, address.state, body.couponCode, user.id);

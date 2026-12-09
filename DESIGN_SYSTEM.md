@@ -146,3 +146,10 @@ Bento rules:
 - Shape: tiles 28px radius, header and glass 20px, buttons pill-shaped. Sections are white tiles on the grey ground; the home hero is one white text tile beside one black product tile.
 - Motion: tiles rise in on scroll (opacity and transform only). Reduced-motion turns all of it off.
 
+## Components added in the seven-change update
+- **Dropdown** (`src/components/Select.tsx`): the closed control is a `.field` with a chevron; the list is a white floating panel (`.select-panel`, hairline edge, `--e-sh-3`, 16px radius) in a portal, options `.select-opt` with a lilac hover, and the chosen one in a red tint with a tick. Never use the browser's `<select>`.
+- **Picture** (`src/components/Img.tsx`): lazy, responsive, with a shimmer (`.img-fade`) until loaded.
+- **Banner slider** (`BannerCarousel`): the active dot is a pill that fills red over the 5 s a slide stays (`.banner-fill`); controls sit on a soft dark pill so they read on any picture.
+- **Product section tabs** (`SectionTabs` in `ProductDetail.tsx`): a white bar in the content column, icon plus label, red label with a `brand-50` tint and a sliding 3px underline for the current section.
+- **Shop filter bar**: pill buttons (`border-ink/12`, white) that turn `brand-50` with a red count badge when a filter is on; panels are white `rounded-2xl` with `--e-sh-3`. On phones the same controls sit in a bottom sheet (`.max-h-sheet`).
+- **Garment pages** use `.glass` cards, numbered red feature tiles (as in the Services "How it works" row) and `chip` tags.

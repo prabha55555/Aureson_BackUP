@@ -59,6 +59,32 @@ npm run dev                          # storefront on http://localhost:5173
 - **Sitemap and robots** are served at `/sitemap.xml` and `/robots.txt`. Submit the sitemap in Google Search Console.
 - **Page titles and product schema** are set by the browser after the page loads. Google reads this, but social apps (WhatsApp, Facebook) only see the default share tags, not per-product ones. Per-product share previews need server rendering, which is not part of this project.
 
+## 2d. Pictures and videos: delivery, caching and moving old files to Cloudinary
+**How media reaches visitors**
+- A file on **Cloudinary** is asked for at the size and format it is shown at (`shared/media.ts`): `f_auto,q_auto` gives AVIF or WebP when the browser supports it, `w_<n>` gives a phone a small file and a laptop a larger one (`srcset`), and a video is served as one light H.264 file with a poster picture. A file still on **Supabase** is used exactly as it is: Supabase's free plan cannot resize or convert pictures, so those are the heavy ones.
+- Pictures use `src/components/Img.tsx`: lazy loading (except the first banner and the main product photo, which load at once), a shimmer until the file arrives, no broken-image icon if one fails. Videos load only when near the screen, show a poster first, and wait for a tap on a data-saver connection.
+- **The home banner** fetches the next two slides ahead of time. On a repeat visit the first banner's picture is also asked for by `index.html` before the app has loaded (it remembers it in the browser's local storage). `index.html` also opens the connection to `res.cloudinary.com` early.
+- **Caching is the browser's HTTP cache**, not cookies or a service worker: Cloudinary files and the site's own `/assets` are cached for long periods (`vercel.json` sets one year for `/assets`, a week for pictures and videos in `public/`). A service worker would add little over this and can serve stale pages after a release, so none is used.
+
+**Turning Cloudinary on** (new uploads from Admin then go to Cloudinary on their own): set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in Vercel and redeploy. Run `npm run check:env` to see whether they are set.
+
+**Moving the files that are already on Supabase** (one time). Moving them is worth doing: it is what gives the old pictures resizing, AVIF/WebP and a CDN. It is safe, because the script never deletes anything and can undo itself.
+1. Put `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and the three `CLOUDINARY_` values in `.env`.
+2. `npm run migrate:media` is a **dry run**: it reads every table that holds a picture or video address (`products`, `categories`, `banners`, `site_videos`, `reviews`, `site_content` and `garment_info`) and tells you what it found. It changes nothing.
+3. `npm run migrate:media -- --apply --limit=3` moves three files and repoints their rows. Open the site and check.
+4. `npm run migrate:media -- --apply` moves the rest. Run it again at any time: it skips what is already moved (a Cloudinary name is derived from the old Supabase path, so a repeat finds the same file), and it retries the ones that failed.
+5. The old files stay in Supabase Storage, so every old address keeps working. Delete them in Supabase only when you are happy.
+- **Undo:** the run prints `npm run migrate:media -- --rollback=.media-migration/plan-<time>.json`. The plan file holds the old value of every changed row and is written before the first row is changed.
+- **What stays on Supabase on purpose:** 3D models (`.glb`) and anything that is not a picture or video; customers' review photos uploaded from the site later (customers cannot sign Cloudinary uploads; run the script again from time to time to move them); and the small thumbnail address saved inside past orders (`order_items.image_url`, kept as the order record).
+- Cloudinary's free plan refuses pictures over about 10 MB and videos over about 100 MB. Those files fail with that message, keep their Supabase address, and are listed at the end of the run.
+- Not run against a real Cloudinary account while it was written: it was run end to end against test stand-ins for Supabase and Cloudinary (including a signature check, a refused upload, a second run and a rollback). Do the three-file trial first.
+
+## 2e. Garment pages (Services page)
+Under **Shop by garment** on the home page, each tile now opens `/services?garment=<category>`: the Services page scrolls to a section **above Bulk orders** that shows that garment's headline, introduction, photos, specifications, benefits, feature cards, customisation methods, uses and ready-stock products, with "Get a bulk quote" (the enquiry form opens with the garment chosen), "Shop <garment>" and WhatsApp buttons.
+- **Run `supabase/migrations/014_garment_info.sql`** (or paste the regenerated `supabase/setup_all.sql`) once in the Supabase SQL Editor. Until then every garment still gets a page, built from its products, and Admin shows a notice.
+- **Admin → Garment pages** lists every category. *Write page* opens an editor for all of the above; *View* opens the live page. Anything left empty is built from the products (fabric, GSM range, sizes, colours, lowest price) or left out.
+- Photos you upload there go through the same upload path as the rest of the site (Cloudinary when it is on).
+
 ## 3. Razorpay setup
 1. In Razorpay (start in **Test mode**) copy the Key ID and Key Secret.
 2. Dashboard → Settings → Webhooks → Add: URL `https://YOUR-SITE/api/razorpay-webhook`, set a secret, and enable `payment.captured`, `payment.failed`, `order.paid` and `refund.processed`. The secret you type there is `RAZORPAY_WEBHOOK_SECRET`.
@@ -135,6 +161,7 @@ Orders flagged **Needs attention** in Admin → Orders always explain why in the
 - `shared/shipping.ts` holds the shipping rules, used by both the browser and the server.
 - `api/router.ts` is the single serverless function; `server/routes.ts` lists the 16 endpoints it serves. `server/` has the function code (Razorpay, email, newsletter, enquiries, admin orders). `supabase/migrations/` has the SQL.
 - `public/` has the logo files made from the logo you sent.
+- `src/components/Select.tsx` is the site's one dropdown (use it instead of `<select>`; same `<option>` children and `value`/`onChange`). `src/components/Img.tsx` is the site's picture. `src/components/BannerCarousel.tsx` is the home banner slider. `src/components/GarmentInfo.tsx` and `src/lib/garments.ts` are the garment pages. `shared/mediaMigrate.ts` and `scripts/migrate-media.ts` move media to Cloudinary (section 2d).
 
 ## 6. Assumptions and gaps (please review)
 - **Shipping rule:** "Tamil Nadu ₹50 per kg; India ₹100 per T-shirt or below 1 kg up to 3 T-shirts" was read as: TN = ₹50 × kg (default 250 g per piece), rest of India = ₹100 per slab of 3 T-shirts. Rates are editable in Admin → Settings. Tell me if you meant something else.
