@@ -3,7 +3,8 @@ import { supabase } from '../../lib/supabase';
 import type { Review } from '../../lib/types';
 import { uploadPublic } from '../../lib/upload';
 
-const upload = (_b: string, f: File) => uploadPublic('review-media', f);
+// reviews added by an admin are admin uploads, so they go to Cloudinary like the rest (customers' own review photos still use review-media)
+const upload = (_b: string, f: File) => uploadPublic('site-media', f);
 
 export default function AdminReviews() {
   const [rows, setRows] = useState<Review[] | null>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);

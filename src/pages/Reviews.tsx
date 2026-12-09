@@ -5,15 +5,16 @@ import { Empty, PageHero } from '../components/ui';
 import { fetchReviews } from '../lib/api';
 import type { Review } from '../lib/types';
 import { useContent } from '../lib/content';
+import { imgUrl, videoUrl } from '../../shared/media';
 
 function Card({ r }: { r: Review }) {
   const [play, setPlay] = useState(false);
   return (
     <article className="gloss-card flex h-full w-[85%] shrink-0 snap-center flex-col sm:w-[48%] lg:w-[32%]">
       <div className="relative z-10 aspect-video bg-ink">
-        {r.video_url && play ? <video src={r.video_url} controls autoPlay playsInline className="h-full w-full object-cover" /> : (
+        {r.video_url && play ? <video src={videoUrl(r.video_url)} poster={r.photo_url ? imgUrl(r.photo_url, 800) : undefined} controls autoPlay playsInline preload="metadata" className="h-full w-full object-cover" /> : (
           <>
-            {r.photo_url ? <img src={r.photo_url} alt={`${r.customer_name}`} loading="lazy" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-lilac-200" />}
+            {r.photo_url ? <img src={imgUrl(r.photo_url, 800)} alt={`${r.customer_name}`} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-lilac-200" />}
             {r.video_url && <button onClick={() => setPlay(true)} aria-label={`Play review from ${r.customer_name}`} className="absolute inset-0 grid place-items-center bg-ink/25 transition hover:bg-ink/10"><span className="btn-primary grid h-14 w-14 place-items-center rounded-full"><Play size={22} fill="currentColor" /></span></button>}
           </>
         )}
